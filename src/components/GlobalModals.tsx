@@ -3,10 +3,14 @@ import { X, Send } from 'lucide-react';
 import { AI_TEACHER_AVATAR } from '../data/fenbiData';
 import { ActiveModal, MainTabId } from '../types/app';
 import { SearchOverlay } from './SearchOverlay';
+import { DiscoverSearchOverlay } from './DiscoverSearchOverlay';
+import { MyCoursesOverlay } from './MyCoursesOverlay';
 
 interface GlobalModalsProps {
   modal: ActiveModal;
   featureTitle: string;
+  hasSeenMyCoursesGuide: boolean;
+  onCompleteMyCoursesGuide: () => void;
   onClose: () => void;
   onJumpTab: (tab: MainTabId) => void;
   onStartQuiz: (subjectId: string) => void;
@@ -156,7 +160,7 @@ export const PracticeMoreDrawer: React.FC<PracticeMoreDrawerProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full bg-white rounded-b-[20px] pt-[78px] pb-7 px-3 shadow-[0_12px_32px_rgba(15,23,42,0.14)] transition-all duration-320 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`w-full bg-white rounded-b-[20px] pt-[104px] pb-7 px-3 shadow-[0_12px_32px_rgba(15,23,42,0.14)] transition-all duration-320 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           open ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
         }`}
       >
@@ -190,6 +194,8 @@ export const PracticeMoreDrawer: React.FC<PracticeMoreDrawerProps> = ({
 export const GlobalModals: React.FC<GlobalModalsProps> = ({
   modal,
   featureTitle,
+  hasSeenMyCoursesGuide,
+  onCompleteMyCoursesGuide,
   onClose,
   onJumpTab,
   onStartQuiz,
@@ -207,6 +213,22 @@ export const GlobalModals: React.FC<GlobalModalsProps> = ({
   // Global Search Page
   if (modal === 'search') {
     return <SearchOverlay onClose={onClose} onStartQuiz={onStartQuiz} />;
+  }
+
+  // Discover Tab Search Page
+  if (modal === 'discover_search') {
+    return <DiscoverSearchOverlay onClose={onClose} />;
+  }
+
+  // My Courses & Course Calendar Flow (from CourseTab top-right calendar icon)
+  if (modal === 'my_courses') {
+    return (
+      <MyCoursesOverlay
+        hasSeenGuide={hasSeenMyCoursesGuide}
+        onCompleteGuide={onCompleteMyCoursesGuide}
+        onClose={onClose}
+      />
+    );
   }
 
   // AI Teacher Drawer

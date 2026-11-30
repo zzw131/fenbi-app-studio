@@ -18,10 +18,12 @@ import {
   getCourseTeacherAvatars,
 } from '../../data/fenbiData';
 import { CourseItem, FeaturedCourseCollection } from '../../types/app';
+import { UnifiedTabBar } from '../UnifiedTabBar';
 
 interface CourseTabProps {
   initialCategory?: CourseItem['category'];
   onOpenSearch: () => void;
+  onOpenMyCourses: () => void;
   onOpenFeature: (title: string) => void;
 }
 
@@ -396,7 +398,7 @@ const FeaturedCollectionCard: React.FC<FeaturedCollectionCardProps> = ({
 export const CourseTab: React.FC<CourseTabProps> = ({
   initialCategory = '公考笔试',
   onOpenSearch,
-  onOpenFeature,
+  onOpenMyCourses,
 }) => {
   const [region, setRegion] = useState('北京');
   const [category, setCategory] = useState<CourseItem['category']>(initialCategory);
@@ -433,78 +435,67 @@ export const CourseTab: React.FC<CourseTabProps> = ({
 
   return (
     <div className="relative flex-1 min-h-0 flex flex-col bg-[#F4F6FA] overflow-hidden">
-      {/* Top Bar (stays above top dropdown drawer, matching PracticeTab header) */}
-      <div className="relative z-50 shrink-0 bg-white px-4 pt-2.5 pb-2 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <h1 className="text-[20px] font-bold text-slate-900">课程</h1>
-          <button
-            type="button"
-            onClick={() => setShowRegionModal((prev) => !prev)}
-            aria-expanded={showRegionModal}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[12.5px] font-medium transition-colors cursor-pointer ${
-              showRegionModal
-                ? 'bg-[#EEF4FF] text-[#3A7AFE]'
-                : 'bg-slate-100 hover:bg-[#EEF4FF] text-slate-700 hover:text-[#3A7AFE]'
-            }`}
-          >
-            <span>{region}</span>
-            <ChevronDown
-              className={`w-3.5 h-3.5 transition-transform duration-300 ${
-                showRegionModal ? 'rotate-180' : ''
-              }`}
-            />
-          </button>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setShowRegionModal(false);
-              onOpenSearch();
-            }}
-            className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer"
-            aria-label="搜索课程"
-          >
-            <Search className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setShowRegionModal(false);
-              onOpenFeature('课程表与开课日历');
-            }}
-            className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer"
-            aria-label="课程日历"
-          >
-            <Calendar className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
-      {/* Category tabs & Filter Chips */}
-      <div className="relative z-10 shrink-0 bg-white/95 backdrop-blur-md border-b border-slate-100">
-        {/* Category tabs */}
-        <div className="px-4 flex items-center gap-5 overflow-x-auto no-scrollbar">
-          {CATEGORIES.map((cat) => (
+      {/* Unified Scroll Container: 课程 big title scrolls away, ONLY top Category Tabs stay sticky */}
+      <div className="flex-1 overflow-y-auto bg-[#F4F6FA] pb-24 no-scrollbar">
+        {/* Non-sticky Big Title Row ("课程") — hides on scroll */}
+        <div className="bg-white px-4 pt-2.5 pb-2 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-[20px] font-bold text-slate-900">课程</h1>
             <button
-              key={cat}
               type="button"
-              onClick={() => setCategory(cat)}
-              className={`relative py-2.5 text-[14.5px] whitespace-nowrap cursor-pointer transition-colors ${
-                category === cat ? 'font-bold text-slate-900' : 'font-medium text-slate-500'
+              onClick={() => setShowRegionModal((prev) => !prev)}
+              aria-expanded={showRegionModal}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[12.5px] font-medium transition-colors cursor-pointer ${
+                showRegionModal
+                  ? 'bg-[#EEF4FF] text-[#3A7AFE]'
+                  : 'bg-slate-100 hover:bg-[#EEF4FF] text-slate-700 hover:text-[#3A7AFE]'
               }`}
             >
-              {cat}
-              {category === cat && (
-                <span className="absolute left-1/2 -translate-x-1/2 bottom-0 w-5 h-[3px] rounded-full bg-[#3A7AFE]" />
-              )}
+              <span>{region}</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-300 ${
+                  showRegionModal ? 'rotate-180' : ''
+                }`}
+              />
             </button>
-          ))}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setShowRegionModal(false);
+                onOpenSearch();
+              }}
+              className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer"
+              aria-label="搜索课程"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowRegionModal(false);
+                onOpenMyCourses();
+              }}
+              className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer"
+              aria-label="我的课程与课程日历"
+            >
+              <Calendar className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
+        {/* Sticky Category Tabs Only (unified with DiscoverTab typography & gliding indicator) */}
+        <UnifiedTabBar
+          tabs={CATEGORIES}
+          activeId={category}
+          onChange={setCategory}
+          className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-100"
+        />
+
         {/* Filter Chips */}
-        <div className="px-4 py-2 bg-[#F8FAFC] flex items-center justify-between gap-2 border-t border-slate-100">
+        <div className="px-4 py-2 bg-[#F8FAFC] flex items-center justify-between gap-2 border-b border-slate-100">
           <div className="flex items-center gap-2">
             {(['全部', '系统班', '名师专项课'] as const).map((chip) => (
               <button
@@ -530,12 +521,11 @@ export const CourseTab: React.FC<CourseTabProps> = ({
             <span>筛选</span>
           </button>
         </div>
-      </div>
 
-      {/* Course Cards */}
-      <div className="flex-1 overflow-y-auto p-3.5 space-y-3 pb-24 no-scrollbar">
-        {/* First Featured Collection Card (首屏第一张) */}
-        {topCollections.map((collection) => (
+        {/* Course Cards */}
+        <div className="p-3.5 space-y-3">
+          {/* First Featured Collection Card (首屏第一张) */}
+          {topCollections.map((collection) => (
           <FeaturedCollectionCard
             key={collection.id}
             collection={collection}
@@ -657,21 +647,22 @@ export const CourseTab: React.FC<CourseTabProps> = ({
           />
         ))}
 
-        {filteredCourses.length === 0 && matchingCollections.length === 0 && (
-          <div className="bg-white rounded-2xl p-8 text-center">
-            <p className="text-[14px] text-slate-500">当前筛选条件下暂无匹配课程</p>
-            <button
-              type="button"
-              onClick={() => setFilterChip('全部')}
-              className="mt-3 px-4 py-1.5 rounded-full bg-[#EEF4FF] text-[#3A7AFE] text-[12.5px] font-medium cursor-pointer"
-            >
-              查看全部{category}课程
-            </button>
-          </div>
-        )}
+          {filteredCourses.length === 0 && matchingCollections.length === 0 && (
+            <div className="bg-white rounded-2xl p-8 text-center">
+              <p className="text-[14px] text-slate-500">当前筛选条件下暂无匹配课程</p>
+              <button
+                type="button"
+                onClick={() => setFilterChip('全部')}
+                className="mt-3 px-4 py-1.5 rounded-full bg-[#EEF4FF] text-[#3A7AFE] text-[12.5px] font-medium cursor-pointer"
+              >
+                查看全部{category}课程
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Region Selector Top Dropdown Drawer (matching PracticeMoreDrawer pattern) */}
+      {/* Region Selector Top Dropdown Drawer */}
       <div
         aria-hidden={!showRegionModal}
         onClick={() => setShowRegionModal(false)}
@@ -681,38 +672,50 @@ export const CourseTab: React.FC<CourseTabProps> = ({
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className={`w-full bg-white rounded-b-[20px] pt-[58px] pb-6 px-4 shadow-[0_12px_32px_rgba(15,23,42,0.14)] transition-all duration-320 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`w-full bg-white rounded-b-[20px] pt-4 pb-2 shadow-[0_12px_32px_rgba(15,23,42,0.14)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             showRegionModal
               ? 'translate-y-0 opacity-100'
               : '-translate-y-full opacity-0 pointer-events-none'
           }`}
         >
-          <div className="flex items-center justify-between mb-3">
+          <div className="px-4 flex items-center justify-between mb-2.5">
             <div className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-700">
               <MapPin className="w-3.5 h-3.5 text-[#3A7AFE]" />
               <span>切换课程考区</span>
             </div>
-            <span className="text-[11.5px] text-slate-400">当前：{region}</span>
-          </div>
-          <div className="grid grid-cols-4 gap-2 max-h-[340px] overflow-y-auto no-scrollbar pb-1">
-            {['全国', ...CHINA_PROVINCES].map((r) => (
+            <div className="flex items-center gap-2">
+              <span className="text-[11.5px] text-slate-400">当前：{region}</span>
               <button
-                key={r}
                 type="button"
-                tabIndex={showRegionModal ? 0 : -1}
-                onClick={() => {
-                  setRegion(r);
-                  setShowRegionModal(false);
-                }}
-                className={`py-2 px-1.5 rounded-xl text-[12.5px] transition-colors cursor-pointer whitespace-nowrap ${
-                  region === r
-                    ? 'bg-[#EEF4FF] text-[#3A7AFE] font-semibold ring-1 ring-[#3A7AFE]/25'
-                    : 'bg-[#F6F8FB] text-[#4E5969] font-normal hover:bg-[#EEF4FF] hover:text-[#3A7AFE]'
-                }`}
+                onClick={() => setShowRegionModal(false)}
+                aria-label="关闭考区选择"
+                className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer"
               >
-                {r}
+                <X className="w-3.5 h-3.5" />
               </button>
-            ))}
+            </div>
+          </div>
+          <div className="max-h-[380px] overflow-y-auto no-scrollbar px-4 pt-1 pb-4">
+            <div className="grid grid-cols-4 gap-2">
+              {['全国', ...CHINA_PROVINCES].map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  tabIndex={showRegionModal ? 0 : -1}
+                  onClick={() => {
+                    setRegion(r);
+                    setShowRegionModal(false);
+                  }}
+                  className={`h-[34px] px-1.5 rounded-xl text-[12.5px] flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap border ${
+                    region === r
+                      ? 'bg-[#EEF4FF] text-[#3A7AFE] font-semibold border-[#3A7AFE]/30'
+                      : 'bg-[#F6F8FB] text-[#4E5969] font-normal border-transparent hover:bg-[#EEF4FF] hover:text-[#3A7AFE]'
+                  }`}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>

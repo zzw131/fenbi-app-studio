@@ -13,7 +13,7 @@ interface PracticeGuideOverlayProps {
  * 若上传的 PNG 自带透明通道则直接使用原图；
  * 若四角为不透明纯色背景，则在客户端按原图比例平滑抠除背景。
  */
-function useCutoutImage(src: string): string {
+export function useCutoutImage(src: string, preserveInterior = false): string {
   const [resolvedUrl, setResolvedUrl] = useState<string>(src);
 
   useEffect(() => {
@@ -112,11 +112,13 @@ function useCutoutImage(src: string): string {
         }
 
         // 清理环形内部封闭的纯白背景孔洞（仅处理极接近背景色的像素）
-        for (let y = 1; y < height - 1; y++) {
-          for (let x = 1; x < width - 1; x++) {
-            const p = y * width + x;
-            if (!isBg[p] && colorDist(p * 4) < 10) {
-              isBg[p] = 1;
+        if (!preserveInterior) {
+          for (let y = 1; y < height - 1; y++) {
+            for (let x = 1; x < width - 1; x++) {
+              const p = y * width + x;
+              if (!isBg[p] && colorDist(p * 4) < 10) {
+                isBg[p] = 1;
+              }
             }
           }
         }
@@ -157,7 +159,7 @@ function useCutoutImage(src: string): string {
     return () => {
       cancelled = true;
     };
-  }, [src]);
+  }, [src, preserveInterior]);
 
   return resolvedUrl;
 }
@@ -171,7 +173,7 @@ export const PracticeGuideOverlay: React.FC<PracticeGuideOverlayProps> = ({
   const displaySrc = useCutoutImage(practiceGuideImg);
   const [anchor, setAnchor] = useState<{ cx: number; cy: number; width: number }>({
     cx: 364,
-    cy: 46,
+    cy: 72,
     width: 390,
   });
 

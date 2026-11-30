@@ -5,6 +5,7 @@
 
 import React, { useRef, useState } from 'react';
 import { ExamProfile, SubjectItem } from '../../types/app';
+import { UnifiedTabBar } from '../UnifiedTabBar';
 
 interface PracticeTabProps {
   examProfile: ExamProfile;
@@ -1054,6 +1055,119 @@ const QUESTION_BANK_DATA: PrimaryCategory[] = [
   },
 ];
 
+const SHENLUN_BANK_DATA: PrimaryCategory[] = [
+  {
+    id: 'sl-summary',
+    title: '归纳概括题',
+    activePencils: 2,
+    progress: '2/680',
+    hasContinue: true,
+    children: [
+      { id: 'sl-sum-problem', title: '概括主要问题与原因', activePencils: 2, progress: '2/240' },
+      { id: 'sl-sum-measure', title: '概括主要做法与成效', activePencils: 1, progress: '0/260' },
+      { id: 'sl-sum-feature', title: '概括变化与特点', activePencils: 0, progress: '0/180' },
+    ],
+  },
+  {
+    id: 'sl-analysis',
+    title: '综合分析题',
+    activePencils: 1,
+    progress: '0/520',
+    hasContinue: true,
+    children: [
+      { id: 'sl-ana-explain', title: '词句理解与阐释', activePencils: 1, progress: '0/210' },
+      { id: 'sl-ana-comment', title: '观点与现象评价', activePencils: 0, progress: '0/190' },
+      { id: 'sl-ana-compare', title: '关系与启示分析', activePencils: 0, progress: '0/120' },
+    ],
+  },
+  {
+    id: 'sl-counter',
+    title: '提出对策题',
+    activePencils: 1,
+    progress: '0/410',
+    hasContinue: false,
+    children: [
+      { id: 'sl-cnt-direct', title: '单一对策提炼', activePencils: 1, progress: '0/230' },
+      { id: 'sl-cnt-combo', title: '问题+对策复合题', activePencils: 0, progress: '0/180' },
+    ],
+  },
+  {
+    id: 'sl-exec',
+    title: '贯彻执行（公文写作）',
+    activePencils: 2,
+    progress: '0/640',
+    hasContinue: true,
+    children: [
+      { id: 'sl-exec-speech', title: '讲话稿与发言提纲', activePencils: 2, progress: '0/220' },
+      { id: 'sl-exec-report', title: '调研报告与简报', activePencils: 1, progress: '0/240' },
+      { id: 'sl-exec-notice', title: '倡议书与宣传稿', activePencils: 0, progress: '0/180' },
+    ],
+  },
+  {
+    id: 'sl-essay',
+    title: '申发论述（大作文）',
+    activePencils: 3,
+    progress: '0/360',
+    hasContinue: true,
+    children: [
+      { id: 'sl-essay-frame', title: '审题立意与分论点构建', activePencils: 2, progress: '0/140' },
+      { id: 'sl-essay-policy', title: '基层治理与高质量发展', activePencils: 1, progress: '0/130' },
+      { id: 'sl-essay-culture', title: '文化传承与青年担当', activePencils: 0, progress: '0/90' },
+    ],
+  },
+];
+
+const SHIYE_BANK_DATA: PrimaryCategory[] = [
+  {
+    id: 'sy-public',
+    title: '公共基础知识',
+    activePencils: 3,
+    progress: '4/5240',
+    hasContinue: true,
+    children: [
+      { id: 'sy-pub-pol', title: '政治理论与时事热点', activePencils: 2, progress: '4/1620' },
+      { id: 'sy-pub-law', title: '宪法、民法与行政法', activePencils: 1, progress: '0/1480' },
+      { id: 'sy-pub-econ', title: '经济常识与公共管理', activePencils: 0, progress: '0/1140' },
+      { id: 'sy-pub-doc', title: '法定公文写作与处理', activePencils: 0, progress: '0/1000' },
+    ],
+  },
+  {
+    id: 'sy-aptitude',
+    title: '职业能力倾向测验',
+    activePencils: 2,
+    progress: '0/4860',
+    hasContinue: true,
+    children: [
+      { id: 'sy-apt-verbal', title: '言语理解与表达', activePencils: 2, progress: '0/1560' },
+      { id: 'sy-apt-logic', title: '判断推理与策略选择', activePencils: 1, progress: '0/1780' },
+      { id: 'sy-apt-data', title: '数量分析与资料速算', activePencils: 0, progress: '0/1520' },
+    ],
+  },
+  {
+    id: 'sy-applied',
+    title: '综合应用能力（A/B/C类）',
+    activePencils: 1,
+    progress: '0/1920',
+    hasContinue: false,
+    children: [
+      { id: 'sy-app-a', title: 'A类 · 综合管理案例分析', activePencils: 1, progress: '0/760' },
+      { id: 'sy-app-b', title: 'B类 · 社会科学专技论证', activePencils: 0, progress: '0/620' },
+      { id: 'sy-app-c', title: 'C类 · 科技文献阅读与实验', activePencils: 0, progress: '0/540' },
+    ],
+  },
+  {
+    id: 'sy-current',
+    title: '时政与省情专项',
+    activePencils: 2,
+    progress: '0/1340',
+    hasContinue: true,
+    children: [
+      { id: 'sy-cur-month', title: '近 6 个月重要会议与文件', activePencils: 2, progress: '0/820' },
+      { id: 'sy-cur-local', title: '重点省市地情与政策汇编', activePencils: 0, progress: '0/520' },
+    ],
+  },
+];
+
 /**
  * 通用跟手滑动轮播容器（同时支持手机触摸滑动、电脑鼠标左右拖拽、触控板横向滚动与圆点切换）
  */
@@ -1233,188 +1347,249 @@ export const PracticeTab: React.FC<PracticeTabProps> = ({
     onOpenFeature(label);
   };
 
-  const topCategories = [
-    `公务员行测-${examProfile.region}`,
-    '公务员申论',
-    '事业单位',
-  ];
+  const topCategoryTabs = [
+    { id: 'xingce', label: `公务员行测-${examProfile.region}` },
+    { id: 'shenlun', label: '公务员申论' },
+    { id: 'shiye', label: '事业单位' },
+  ] as const;
+
+  const activeCategoryId = topCategoryTabs[activeCategoryTab]?.id || 'xingce';
+
+  const currentBanners: Array<{
+    id: string;
+    src: string;
+    alt: string;
+    overlayTitle?: string;
+    overlaySubtitle?: string;
+    overlayAction?: string;
+    overlayTheme?: 'light' | 'dark';
+    onClick: () => void;
+  }> =
+    activeCategoryTab === 0
+      ? [
+          {
+            id: 'night-20',
+            src: '/assets/aistudio/Banner___acdc34f8.png',
+            alt: '今晚再刷20题，和粉笔伙伴一起高效冲刺',
+            onClick: () => onOpenFeature('今晚再刷20题'),
+          },
+          {
+            id: 'daily-practice',
+            src: '/assets/aistudio/image_451c92fc.png',
+            alt: '每日一练 轻松上岸',
+            onClick: () => onStartQuiz('politics'),
+          },
+          {
+            id: 'night-10',
+            src: '/assets/aistudio/image_ede359b5.png',
+            alt: '今晚再刷10题，把晚间复习变成高效输出',
+            onClick: () => onStartQuiz('common'),
+          },
+          {
+            id: 'pass-camp',
+            src: '/assets/aistudio/image_90adb59b.png',
+            alt: '备考通关营，系统学习精准刷题高效提分',
+            onClick: () => onOpenFeature('备考通关营'),
+          },
+        ]
+      : activeCategoryTab === 1
+        ? [
+            {
+              id: 'shenlun-essay',
+              src: '/src/assets/images/banner_shenlun_essay_1796021605047.jpg',
+              alt: '申论大作文冲刺特训',
+              overlayTitle: '申论大作文冲刺特训',
+              overlaySubtitle: '范文拆解 · 逻辑框架 · 高分金句',
+              overlayAction: '立即开练',
+              overlayTheme: 'dark',
+              onClick: () => onStartQuiz('politics'),
+            },
+            {
+              id: 'shenlun-review',
+              src: '/src/assets/images/banner_shenlun_review_1796021608668.jpg',
+              alt: 'AI 申论智能批改',
+              overlayTitle: 'AI 申论智能批改',
+              overlaySubtitle: '逐句精准点评 · 秒出提分报告',
+              overlayAction: '免费体验',
+              overlayTheme: 'light',
+              onClick: () => onOpenFeature('AI 申论智能批改'),
+            },
+          ]
+        : [
+            {
+              id: 'shiye-sprint',
+              src: '/src/assets/images/banner_shiye_sprint_1796021608425.jpg',
+              alt: '事业单位公基高频精刷',
+              overlayTitle: '事业单位公基高频精刷',
+              overlaySubtitle: '时政法律 · 每日打卡高效提分',
+              overlayAction: '去刷题',
+              overlayTheme: 'light',
+              onClick: () => onStartQuiz('common'),
+            },
+            {
+              id: 'shiye-mock',
+              src: '/src/assets/images/banner_shiye_mock_1796021608385.jpg',
+              alt: '全国联考职测模考大赛',
+              overlayTitle: '全国联考职测模考',
+              overlaySubtitle: '万人同台竞技 · 精准定位薄弱项',
+              overlayAction: '报名参加',
+              overlayTheme: 'light',
+              onClick: () => onOpenFeature('模考大赛'),
+            },
+          ];
+
+  const currentQuestionBank =
+    activeCategoryTab === 0
+      ? QUESTION_BANK_DATA
+      : activeCategoryTab === 1
+        ? SHENLUN_BANK_DATA
+        : SHIYE_BANK_DATA;
 
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-[#F7F8FB]">
-      {/* 2. Top App Header ("练习") — stays anchored at z-50 so 4-rect button morphs in-place into X */}
-      <div
-        className={`relative z-50 shrink-0 px-3.5 pt-1.5 pb-2.5 flex items-center justify-between transition-colors duration-300 ${
-          isMoreMenuOpen ? 'bg-white' : 'bg-[#F7F8FB]'
-        }`}
-      >
-        <h1
-          className={`text-[22px] font-bold tracking-tight leading-none transition-colors duration-300 ${
-            isMoreMenuOpen ? 'text-[#1F242D]' : 'text-[#444444]'
+      <div className="flex-1 overflow-y-auto bg-[#F7F8FB] pb-[88px] no-scrollbar">
+        {/* 2. Top App Header ("练习") — scrolls away naturally; stays anchored at top while More Menu drawer is open */}
+        <div
+          className={`px-3.5 pt-1.5 pb-2.5 flex items-center justify-between transition-colors duration-300 ${
+            isMoreMenuOpen ? 'sticky top-0 z-50 bg-white' : 'relative z-50 bg-[#F7F8FB]'
           }`}
         >
-          练习
-        </h1>
-        <div className="flex items-center gap-[18px]">
-          {/* Search Icon (smoothly fades out while top dropdown drawer is open) */}
-          <button
-            type="button"
-            aria-label="搜索"
-            onClick={onOpenSearch}
-            tabIndex={isMoreMenuOpen ? -1 : 0}
-            className={`p-0.5 flex items-center justify-center cursor-pointer transition-all duration-250 ${
-              isMoreMenuOpen
-                ? 'opacity-0 scale-75 pointer-events-none'
-                : 'opacity-100 scale-100'
+          <h1
+            className={`text-[22px] font-bold tracking-tight leading-none transition-colors duration-300 ${
+              isMoreMenuOpen ? 'text-[#1F242D]' : 'text-[#444444]'
             }`}
           >
-            <svg width="20" height="20" viewBox="0 0 22 22" fill="none">
-              <circle
-                cx="9.8"
-                cy="9.8"
-                r="7.4"
-                stroke="#526288"
-                strokeWidth="1.4"
-              />
-              <path
-                d="M15.3 15.3L19.5 19.5"
-                stroke="#526288"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
-
-          {/* 4-Rectangle Category Icon <-> X Morphing Button */}
-          <button
-            type="button"
-            aria-label={isMoreMenuOpen ? '关闭菜单' : '分类'}
-            aria-expanded={isMoreMenuOpen}
-            data-guide-target="practice-more-grid"
-            onClick={onToggleMoreGrid}
-            className="p-0.5 flex items-center justify-center cursor-pointer active:scale-90 transition-transform"
-          >
-            <span
-              className={`relative block w-[20px] h-[20px] transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                isMoreMenuOpen ? 'rotate-90' : 'rotate-0'
+            练习
+          </h1>
+          <div className="flex items-center gap-[18px]">
+            {/* Search Icon (smoothly fades out while top dropdown drawer is open) */}
+            <button
+              type="button"
+              aria-label="搜索"
+              onClick={onOpenSearch}
+              tabIndex={isMoreMenuOpen ? -1 : 0}
+              className={`p-0.5 flex items-center justify-center cursor-pointer transition-all duration-250 ${
+                isMoreMenuOpen
+                  ? 'opacity-0 scale-75 pointer-events-none'
+                  : 'opacity-100 scale-100'
               }`}
-              aria-hidden="true"
             >
-              {/* Top-left rect -> top-left diagonal arm */}
-              <span
-                className={`absolute left-1/2 top-1/2 block transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  isMoreMenuOpen
-                    ? 'w-[10.5px] h-[1.9px] rounded-full bg-[#2C323B] [transform:translate(-50%,-50%)_translate(-2.6px,-2.6px)_rotate(45deg)]'
-                    : 'w-[7px] h-[7px] rounded-[1.2px] bg-[#5D6B92] [transform:translate(-50%,-50%)_translate(-4.7px,-4.7px)_rotate(0deg)]'
-                }`}
-              />
-              {/* Top-right diamond -> top-right diagonal arm */}
-              <span
-                className={`absolute left-1/2 top-1/2 block transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  isMoreMenuOpen
-                    ? 'w-[10.5px] h-[1.9px] rounded-full bg-[#2C323B] [transform:translate(-50%,-50%)_translate(2.6px,-2.6px)_rotate(135deg)]'
-                    : 'w-[6.6px] h-[6.6px] rounded-[1.2px] bg-[#3478F6] [transform:translate(-50%,-50%)_translate(4.7px,-4.7px)_rotate(45deg)]'
-                }`}
-              />
-              {/* Bottom-left rect -> bottom-left diagonal arm */}
-              <span
-                className={`absolute left-1/2 top-1/2 block transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  isMoreMenuOpen
-                    ? 'w-[10.5px] h-[1.9px] rounded-full bg-[#2C323B] [transform:translate(-50%,-50%)_translate(-2.6px,2.6px)_rotate(-45deg)]'
-                    : 'w-[7px] h-[7px] rounded-[1.2px] bg-[#5D6B92] [transform:translate(-50%,-50%)_translate(-4.7px,4.7px)_rotate(0deg)]'
-                }`}
-              />
-              {/* Bottom-right rect -> bottom-right diagonal arm */}
-              <span
-                className={`absolute left-1/2 top-1/2 block transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  isMoreMenuOpen
-                    ? 'w-[10.5px] h-[1.9px] rounded-full bg-[#2C323B] [transform:translate(-50%,-50%)_translate(2.6px,2.6px)_rotate(45deg)]'
-                    : 'w-[7px] h-[7px] rounded-[1.2px] bg-[#5D6B92] [transform:translate(-50%,-50%)_translate(4.7px,4.7px)_rotate(0deg)]'
-                }`}
-              />
-            </span>
-          </button>
-        </div>
-      </div>
+              <svg width="20" height="20" viewBox="0 0 22 22" fill="none">
+                <circle
+                  cx="9.8"
+                  cy="9.8"
+                  r="7.4"
+                  stroke="#526288"
+                  strokeWidth="1.4"
+                />
+                <path
+                  d="M15.3 15.3L19.5 19.5"
+                  stroke="#526288"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
 
-      <div className="flex-1 overflow-y-auto bg-[#F7F8FB] pb-[88px] no-scrollbar">
-        {/* 3. Subject Category Bar */}
-        <div className="px-3.5 h-[40px] flex items-center justify-between border-b border-[#ECEDF2] shadow-[0_2px_5px_rgba(0,0,0,0.015)] bg-[#F7F8FB]">
-          <div className="flex items-center gap-[26px] overflow-x-auto no-scrollbar">
-            {topCategories.map((label, idx) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => {
-                  setActiveCategoryTab(idx);
-                  if (idx > 0) {
-                    onOpenFeature(label);
-                  }
-                }}
-                className={`text-[15px] whitespace-nowrap cursor-pointer transition-colors ${
-                  activeCategoryTab === idx ? 'text-[#444444] font-medium' : 'text-[#8E939E]'
+            {/* 4-Rectangle Category Icon <-> X Morphing Button */}
+            <button
+              type="button"
+              aria-label={isMoreMenuOpen ? '关闭菜单' : '分类'}
+              aria-expanded={isMoreMenuOpen}
+              data-guide-target="practice-more-grid"
+              onClick={onToggleMoreGrid}
+              className="p-0.5 flex items-center justify-center cursor-pointer active:scale-90 transition-transform"
+            >
+              <span
+                className={`relative block w-[20px] h-[20px] transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isMoreMenuOpen ? 'rotate-90' : 'rotate-0'
                 }`}
+                aria-hidden="true"
               >
-                {label}
-              </button>
-            ))}
+                {/* Top-left rect -> top-left diagonal arm */}
+                <span
+                  className={`absolute left-1/2 top-1/2 block transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isMoreMenuOpen
+                      ? 'w-[10.5px] h-[1.9px] rounded-full bg-[#2C323B] [transform:translate(-50%,-50%)_translate(-2.6px,-2.6px)_rotate(45deg)]'
+                      : 'w-[7px] h-[7px] rounded-[1.2px] bg-[#5D6B92] [transform:translate(-50%,-50%)_translate(-4.7px,-4.7px)_rotate(0deg)]'
+                  }`}
+                />
+                {/* Top-right diamond -> top-right diagonal arm */}
+                <span
+                  className={`absolute left-1/2 top-1/2 block transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isMoreMenuOpen
+                      ? 'w-[10.5px] h-[1.9px] rounded-full bg-[#2C323B] [transform:translate(-50%,-50%)_translate(2.6px,-2.6px)_rotate(135deg)]'
+                      : 'w-[6.6px] h-[6.6px] rounded-[1.2px] bg-[#3478F6] [transform:translate(-50%,-50%)_translate(4.7px,-4.7px)_rotate(45deg)]'
+                  }`}
+                />
+                {/* Bottom-left rect -> bottom-left diagonal arm */}
+                <span
+                  className={`absolute left-1/2 top-1/2 block transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isMoreMenuOpen
+                      ? 'w-[10.5px] h-[1.9px] rounded-full bg-[#2C323B] [transform:translate(-50%,-50%)_translate(-2.6px,2.6px)_rotate(-45deg)]'
+                      : 'w-[7px] h-[7px] rounded-[1.2px] bg-[#5D6B92] [transform:translate(-50%,-50%)_translate(-4.7px,4.7px)_rotate(0deg)]'
+                  }`}
+                />
+                {/* Bottom-right rect -> bottom-right diagonal arm */}
+                <span
+                  className={`absolute left-1/2 top-1/2 block transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isMoreMenuOpen
+                      ? 'w-[10.5px] h-[1.9px] rounded-full bg-[#2C323B] [transform:translate(-50%,-50%)_translate(2.6px,2.6px)_rotate(45deg)]'
+                      : 'w-[7px] h-[7px] rounded-[1.2px] bg-[#5D6B92] [transform:translate(-50%,-50%)_translate(4.7px,4.7px)_rotate(0deg)]'
+                  }`}
+                />
+              </span>
+            </button>
           </div>
-          <button
-            type="button"
-            aria-label="添加科目"
-            onClick={onChangeGoal}
-            className="pl-1 flex items-center justify-center shrink-0 cursor-pointer"
-          >
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-              <path
-                d="M9 1.75V16.25M1.75 9H16.25"
-                stroke="#526288"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
         </div>
+
+        {/* 3. Sticky Subject Category Bar Only (unified with DiscoverTab typography & gliding blue bar) */}
+        <UnifiedTabBar
+          tabs={topCategoryTabs}
+          activeId={activeCategoryId}
+          onChange={(id) => {
+            const nextIdx = topCategoryTabs.findIndex((t) => t.id === id);
+            if (nextIdx >= 0) {
+              setActiveCategoryTab(nextIdx);
+              setBannerPage(0);
+            }
+          }}
+          className="sticky top-0 z-30 border-b border-[#ECEDF2] shadow-[0_2px_5px_rgba(0,0,0,0.015)] bg-[#F7F8FB]/95 backdrop-blur-md"
+          rightSlot={
+            <button
+              type="button"
+              aria-label="添加科目"
+              onClick={onChangeGoal}
+              className="flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path
+                  d="M9 1.75V16.25M1.75 9H16.25"
+                  stroke="#526288"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          }
+        />
 
           {/* 4. Hero Banner（支持左右滑动/拖拽切换，每次显示 1 张，指示圆点居中） */}
           <div className="px-3.5 pt-3.5">
             <div className="relative w-full h-[154px] rounded-[16px] overflow-hidden shadow-[0_4px_16px_rgba(38,29,100,0.08)] bg-[#EEF4FF]">
               <SwipeCarousel
-                activeIndex={bannerPage}
+                key={activeCategoryId}
+                activeIndex={Math.min(bannerPage, currentBanners.length - 1)}
                 onChange={setBannerPage}
                 className="w-full h-full"
               >
-                {[
-                  {
-                    id: 'night-20',
-                    src: '/assets/aistudio/Banner___acdc34f8.png',
-                    alt: '今晚再刷20题，和粉笔伙伴一起高效冲刺',
-                    onClick: () => onOpenFeature('今晚再刷20题'),
-                  },
-                  {
-                    id: 'daily-practice',
-                    src: '/assets/aistudio/image_451c92fc.png',
-                    alt: '每日一练 轻松上岸',
-                    onClick: () => onStartQuiz('politics'),
-                  },
-                  {
-                    id: 'night-10',
-                    src: '/assets/aistudio/image_ede359b5.png',
-                    alt: '今晚再刷10题，把晚间复习变成高效输出',
-                    onClick: () => onStartQuiz('common'),
-                  },
-                  {
-                    id: 'pass-camp',
-                    src: '/assets/aistudio/image_90adb59b.png',
-                    alt: '备考通关营，系统学习精准刷题高效提分',
-                    onClick: () => onOpenFeature('备考通关营'),
-                  },
-                ].map((banner) => (
+                {currentBanners.map((banner) => (
                   <button
                     key={banner.id}
                     type="button"
                     onClick={banner.onClick}
                     aria-label={banner.alt}
-                    className="relative w-full h-full block p-0 border-0 bg-transparent cursor-pointer"
+                    className="relative w-full h-full block p-0 border-0 bg-transparent cursor-pointer text-left"
                   >
                     <img
                       src={banner.src}
@@ -1423,6 +1598,41 @@ export const PracticeTab: React.FC<PracticeTabProps> = ({
                       draggable={false}
                       className="w-full h-full object-cover object-center block pointer-events-none select-none"
                     />
+                    {banner.overlayTitle && (
+                      <div className="pointer-events-none absolute inset-y-0 left-0 w-[62%] pl-4 pr-2 flex flex-col justify-center">
+                        <div
+                          className={`text-[18px] font-bold leading-snug tracking-[-0.01em] ${
+                            banner.overlayTheme === 'dark'
+                              ? 'text-[#152952]'
+                              : 'text-white drop-shadow-[0_1px_6px_rgba(15,23,42,0.18)]'
+                          }`}
+                        >
+                          {banner.overlayTitle}
+                        </div>
+                        {banner.overlaySubtitle && (
+                          <div
+                            className={`mt-1 text-[11.5px] leading-snug ${
+                              banner.overlayTheme === 'dark'
+                                ? 'text-[#2D4A7C]/85'
+                                : 'text-white/90'
+                            }`}
+                          >
+                            {banner.overlaySubtitle}
+                          </div>
+                        )}
+                        {banner.overlayAction && (
+                          <span
+                            className={`mt-3 self-start px-3 py-1 rounded-full text-[11.5px] font-semibold ${
+                              banner.overlayTheme === 'dark'
+                                ? 'bg-[#2E74FF] text-white shadow-[0_3px_10px_rgba(46,116,255,0.28)]'
+                                : 'bg-white text-[#2E74FF] shadow-[0_3px_10px_rgba(15,23,42,0.12)]'
+                            }`}
+                          >
+                            {banner.overlayAction}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </button>
                 ))}
               </SwipeCarousel>
@@ -1430,9 +1640,9 @@ export const PracticeTab: React.FC<PracticeTabProps> = ({
               {/* 头图 Banner 居中指示圆点 */}
               <div className="absolute bottom-[7px] inset-x-0 flex justify-center items-center z-10 pointer-events-none">
                 <div className="flex items-center gap-[6px] px-2 py-[3px] rounded-full bg-black/20 backdrop-blur-[2px] pointer-events-auto">
-                  {[0, 1, 2, 3].map((idx) => (
+                  {currentBanners.map((b, idx) => (
                     <button
-                      key={idx}
+                      key={b.id}
                       type="button"
                       aria-label={`切换到第 ${idx + 1} 张 Banner`}
                       onClick={() => setBannerPage(idx)}
@@ -1499,7 +1709,7 @@ export const PracticeTab: React.FC<PracticeTabProps> = ({
 
           {/* 7. 专项题库列表 */}
           <div className="mt-3 px-3.5 space-y-2.5">
-            {QUESTION_BANK_DATA.map((primary) => {
+            {currentQuestionBank.map((primary) => {
               const isExpanded = !!expandedPrimary[primary.id];
               const hasVisibleChildren = isExpanded && primary.children.length > 0;
               const quizSubjectId = getQuizSubjectId(primary.id);

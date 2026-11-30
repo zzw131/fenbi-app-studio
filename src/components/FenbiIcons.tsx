@@ -11,44 +11,80 @@ export const FenbiLogo: React.FC<{ className?: string }> = ({ className = 'w-14 
 );
 
 export const FenbiMascotAvatar: React.FC<{ className?: string }> = ({ className = 'w-12 h-12' }) => (
-  <svg viewBox="0 0 64 64" fill="none" className={className} aria-label="粉笔吉祥物头像">
-    <circle cx="32" cy="32" r="32" fill="#DCEBFF" />
-    <path d="M18 54C18 44.6 24.3 39 32 39C39.7 39 46 44.6 46 54" fill="#2E6BF6" />
-    <path d="M26 42L32 48L38 42" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-    <circle cx="32" cy="27" r="13" fill="#FFFFFF" stroke="#B7D2FF" strokeWidth="1.5" />
-    <path d="M29 14L32 8L35 14" fill="#FFFFFF" />
-    <path d="M19.5 23C24 20.5 40 20.5 44.5 23V26.5C40 24.5 24 24.5 19.5 26.5V23Z" fill="#EF4444" />
-    <circle cx="27" cy="29" r="1.8" fill="#1E293B" />
-    <circle cx="37" cy="29" r="1.8" fill="#1E293B" />
-    <circle cx="23.5" cy="32" r="2" fill="#FDA4AF" opacity="0.7" />
-    <circle cx="40.5" cy="32" r="2" fill="#FDA4AF" opacity="0.7" />
-    <path d="M29.5 32.5C30.8 34 33.2 34 34.5 32.5" stroke="#1E293B" strokeWidth="1.5" strokeLinecap="round" />
-  </svg>
+  <img
+    src="/assets/aistudio/image_f6804a82.png"
+    alt="粉笔头像"
+    referrerPolicy="no-referrer"
+    draggable={false}
+    className={`rounded-full object-cover select-none ${className}`}
+  />
 );
 
-export const StatusBar: React.FC<{ dark?: boolean; time?: string }> = ({ dark = false, time = '2:25' }) => (
+export const StatusBar: React.FC<{ dark?: boolean; time?: string }> = ({
+  dark = false,
+  time = '9:41',
+}) => (
   <div
-    className={`flex items-center justify-between px-5 pt-2 pb-1 text-[11px] font-medium select-none shrink-0 ${
-      dark ? 'text-white/90' : 'text-slate-800'
+    aria-label="iOS 状态栏"
+    className={`relative h-[54px] w-full px-6 flex items-center justify-between select-none shrink-0 ${
+      dark ? 'text-white' : 'text-black'
     }`}
   >
-    <span className="tabular-nums tracking-tight">{time}</span>
-    <div className="flex items-center gap-1.5">
-      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 4.5C7 4.5 2.7 6.8 0 10.5L12 21L24 10.5C21.3 6.8 17 4.5 12 4.5Z" opacity="0.85" />
+    {/* Left Ear: Apple iOS SF Pro Semibold Clock */}
+    <div className="w-[96px] flex items-center justify-center pt-[2px]">
+      <span className="text-[15px] font-semibold leading-none tracking-[-0.02em] tabular-nums">
+        {time}
+      </span>
+    </div>
+
+    {/* Center: Apple Dynamic Island (iOS HIG 54pt Safe Area) */}
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-[11px] w-[114px] h-[32px] rounded-full bg-black flex items-center justify-end pr-[10px] shadow-[0_0_0_0.5px_rgba(255,255,255,0.08)]"
+    >
+      <span className="w-[10px] h-[10px] rounded-full bg-[#0C1326] ring-1 ring-white/10 flex items-center justify-center">
+        <span className="w-[4px] h-[4px] rounded-full bg-[#1C3B78]/80" />
+      </span>
+    </div>
+
+    {/* Right Ear: Official Apple SF Symbols (Cellular + Wi-Fi + Battery) */}
+    <div className="w-[96px] flex items-center justify-center gap-[5.5px] pt-[2px]">
+      {/* iOS 4-Bar Cellular Signal */}
+      <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor" aria-hidden="true">
+        <rect x="0.5" y="7.5" width="2.8" height="4" rx="1" />
+        <rect x="4.8" y="5.5" width="2.8" height="6" rx="1" />
+        <rect x="9.1" y="3" width="2.8" height="8.5" rx="1" />
+        <rect x="13.4" y="0.5" width="2.8" height="11" rx="1" />
       </svg>
-      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M2 22H22V2L2 22Z" opacity="0.85" />
+
+      {/* iOS Wi-Fi Symbol */}
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor" aria-hidden="true">
+        <path
+          fillRule="evenodd"
+          clipRule="evenodd"
+          d="M8 2.4C10.55 2.4 12.86 3.4 14.58 5.02C14.87 5.3 15.33 5.29 15.6 5C15.88 4.71 15.86 4.25 15.57 3.97C13.59 2.11 10.93 0.96 8 0.96C5.07 0.96 2.41 2.11 0.43 3.97C0.14 4.25 0.12 4.71 0.4 5C0.67 5.29 1.13 5.3 1.42 5.02C3.14 3.4 5.45 2.4 8 2.4ZM8 5.52C9.68 5.52 11.2 6.18 12.33 7.25C12.62 7.53 13.08 7.51 13.35 7.22C13.63 6.93 13.61 6.47 13.32 6.2C11.93 4.89 10.06 4.08 8 4.08C5.94 4.08 4.07 4.89 2.68 6.2C2.39 6.47 2.37 6.93 2.65 7.22C2.92 7.51 3.38 7.53 3.67 7.25C4.8 6.18 6.32 5.52 8 5.52ZM10.08 9.48C10.37 9.21 10.39 8.75 10.12 8.46C9.56 7.87 8.82 7.5 8 7.5C7.18 7.5 6.44 7.87 5.88 8.46C5.61 8.75 5.63 9.21 5.92 9.48L7.48 10.95C7.77 11.22 8.23 11.22 8.52 10.95L10.08 9.48Z"
+        />
       </svg>
-      <div className="flex items-center gap-0.5">
-        <div
-          className={`w-4 h-2.5 rounded-[2px] border p-[1px] flex items-center ${
-            dark ? 'border-white/70' : 'border-slate-700'
-          }`}
-        >
-          <div className={`w-2.5 h-full rounded-[1px] ${dark ? 'bg-white' : 'bg-slate-800'}`} />
-        </div>
-      </div>
+
+      {/* iOS Rounded Battery Indicator */}
+      <svg width="26" height="12.5" viewBox="0 0 26 12.5" fill="none" aria-hidden="true">
+        <rect
+          x="0.75"
+          y="0.75"
+          width="21.5"
+          height="11"
+          rx="3.2"
+          stroke="currentColor"
+          strokeOpacity="0.38"
+          strokeWidth="1.15"
+        />
+        <rect x="2.5" y="2.5" width="16.2" height="7.5" rx="1.6" fill="currentColor" />
+        <path
+          d="M23.6 4.25V8.25C24.45 7.9 25 7.12 25 6.25C25 5.38 24.45 4.6 23.6 4.25Z"
+          fill="currentColor"
+          fillOpacity="0.45"
+        />
+      </svg>
     </div>
   </div>
 );

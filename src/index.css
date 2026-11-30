@@ -98,3 +98,116 @@
 .animate-fade-scale {
   animation: fadeInScale 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes likeIconPop {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  28% {
+    transform: scale(1.42) rotate(-16deg);
+  }
+  58% {
+    transform: scale(0.86) rotate(8deg);
+  }
+  80% {
+    transform: scale(1.12) rotate(-3deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes likeRingExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes likeFloatPlus {
+  0% {
+    transform: translate(-50%, 2px) scale(0.75);
+    opacity: 0;
+  }
+  22% {
+    transform: translate(-50%, -10px) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -26px) scale(0.92);
+    opacity: 0;
+  }
+}
+
+@keyframes likeSparkle1 {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  45% { opacity: 1; }
+  100% { transform: translate(calc(-50% + 0px), calc(-50% - 20px)) scale(0.25); opacity: 0; }
+}
+
+@keyframes likeSparkle2 {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  45% { opacity: 1; }
+  100% { transform: translate(calc(-50% + 18px), calc(-50% - 10px)) scale(0.25); opacity: 0; }
+}
+
+@keyframes likeSparkle3 {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  45% { opacity: 1; }
+  100% { transform: translate(calc(-50% + 17px), calc(-50% + 11px)) scale(0.25); opacity: 0; }
+}
+
+@keyframes likeSparkle4 {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  45% { opacity: 1; }
+  100% { transform: translate(calc(-50% + 0px), calc(-50% + 19px)) scale(0.25); opacity: 0; }
+}
+
+@keyframes likeSparkle5 {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  45% { opacity: 1; }
+  100% { transform: translate(calc(-50% - 17px), calc(-50% + 11px)) scale(0.25); opacity: 0; }
+}
+
+@keyframes likeSparkle6 {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  45% { opacity: 1; }
+  100% { transform: translate(calc(-50% - 18px), calc(-50% - 10px)) scale(0.25); opacity: 0; }
+}
+
+.animate-like-pop {
+  animation: likeIconPop 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-like-ring {
+  animation: likeRingExpand 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-like-float {
+  animation: likeFloatPlus 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-like-s1 { animation: likeSparkle1 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-like-s2 { animation: likeSparkle2 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-like-s3 { animation: likeSparkle3 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-like-s4 { animation: likeSparkle4 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-like-s5 { animation: likeSparkle5 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-like-s6 { animation: likeSparkle6 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+

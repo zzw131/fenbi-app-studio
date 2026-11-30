@@ -17,6 +17,8 @@ import {
   getCourseTeacherAvatars,
   INITIAL_SUBJECTS,
 } from '../data/fenbiData';
+import { StatusBar } from './FenbiIcons';
+import { UnifiedTabBar } from './UnifiedTabBar';
 
 interface SearchOverlayProps {
   onClose: () => void;
@@ -617,6 +619,8 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ onClose, onStartQu
     <div className="absolute inset-0 bg-[#F5F7FA] z-[65] flex flex-col overflow-hidden animate-fade-scale">
       {/* Top Sticky Search Chrome (z-50 stays cleanly above all dropdown drawers) */}
       <div className="relative z-50 bg-white shrink-0 border-b border-slate-100/90">
+        <StatusBar time="9:41" />
+
         {/* Row 1: Integrated Region Selector + Search Input + Cancel */}
         <div className="px-3.5 pt-2.5 pb-2 flex items-center gap-2.5">
           <form
@@ -680,42 +684,16 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ onClose, onStartQu
           </button>
         </div>
 
-        {/* Row 2: Category Tabs + All-Categories Menu Icon */}
-        <div className="relative flex items-center border-b border-slate-100/80">
-          <div className="flex-1 flex items-center gap-5 overflow-x-auto no-scrollbar pl-4 pr-11 h-[40px]">
-            {visibleTabs.map((tab) => {
-              const isActive = category === tab;
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => {
-                    setCategory(tab);
-                    if (activePanel === 'categories') setActivePanel(null);
-                  }}
-                  className={`relative h-full flex items-center whitespace-nowrap text-[14px] shrink-0 cursor-pointer transition-colors ${
-                    isActive
-                      ? 'text-[#181C24] font-semibold'
-                      : 'text-[#6B7280] font-normal active:text-[#181C24]'
-                  }`}
-                >
-                  {tab}
-                  {isActive && (
-                    <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[18px] h-[2.5px] rounded-full bg-[#2856EB]" />
-                  )}
-                </button>
-              );
-            })}
-            {category === '全部分类' && (
-              <span className="relative h-full flex items-center whitespace-nowrap text-[14px] font-semibold text-[#2856EB] shrink-0">
-                全部分类
-                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[18px] h-[2.5px] rounded-full bg-[#2856EB]" />
-              </span>
-            )}
-          </div>
-
-          {/* Right Menu Button with Soft Fade Mask */}
-          <div className="absolute right-0 top-0 bottom-0 flex items-center pl-4 pr-3 bg-gradient-to-l from-white via-white to-white/0">
+        {/* Row 2: Category Tabs + All-Categories Menu Icon (Unified with DiscoverTab) */}
+        <UnifiedTabBar
+          tabs={category === '全部分类' ? [...visibleTabs, '全部分类'] : visibleTabs}
+          activeId={category}
+          onChange={(tab) => {
+            setCategory(tab);
+            if (activePanel === 'categories') setActivePanel(null);
+          }}
+          className="bg-white border-b border-slate-100/80"
+          rightSlot={
             <button
               type="button"
               onClick={() => togglePanel('categories')}
@@ -729,8 +707,8 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ onClose, onStartQu
             >
               <Menu className="w-[17px] h-[17px] stroke-[2]" />
             </button>
-          </div>
-        </div>
+          }
+        />
 
         {/* Row 3: 3-Column Filter Bar (课程类型 / 授课方式 / 课程价格) */}
         <div className="grid grid-cols-3 h-[40px] px-2">

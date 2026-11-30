@@ -7,14 +7,15 @@ export type OnboardingScreen =
   | 'goal_exam'
   | 'goal_stage'
   | 'goal_region'
-  | 'goal_type'
-  | 'welcome_gift';
+  | 'goal_type';
 
 export type MainTabId = 'practice' | 'course' | 'discover' | 'me';
 
 export type ActiveModal =
   | null
   | 'search'
+  | 'discover_search'
+  | 'my_courses'
   | 'more_grid'
   | 'ai_teacher'
   | 'exam_type_modal'
@@ -93,6 +94,18 @@ export interface FeaturedCourseCollection {
   slides: FeaturedCourseSlide[];
 }
 
+export interface FeedComment {
+  id: string;
+  author: string;
+  avatarUrl?: string;
+  badge?: string;
+  timeLocation: string;
+  content: string;
+  replyTo?: string;
+  likes: number;
+  liked?: boolean;
+}
+
 export interface FeedPost {
   id: string;
   author: string;
@@ -100,15 +113,28 @@ export interface FeedPost {
   avatarUrl?: string;
   timeOrTag: string;
   isPinned?: boolean;
+  hashtag?: string;
   title?: string;
   content: string;
+  imageUrl?: string;
   category: '推荐' | '圈子' | '干货' | '备考经验' | '关注';
   views: number;
+  shares?: number;
   comments: number;
   likes: number;
   liked?: boolean;
+  bookmarked?: boolean;
   followed?: boolean;
   hasImagePlaceholder?: boolean;
+  repostedPost?: {
+    id: string;
+    author: string;
+    isPinned?: boolean;
+    hashtag?: string;
+    title?: string;
+    content: string;
+    imageUrl?: string;
+  };
 }
 
 export interface ScreenDocNode {

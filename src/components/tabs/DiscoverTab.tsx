@@ -1,22 +1,27 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Search,
-  Eye,
+  ExternalLink,
   MessageSquare,
-  ThumbsUp,
-  Flame,
-  CalendarCheck2,
   PenSquare,
   X,
-  CheckCircle2,
 } from 'lucide-react';
 import { INITIAL_FEED_POSTS } from '../../data/fenbiData';
-import { FeedPost } from '../../types/app';
-import { FenbiLogo, FenbiMascotAvatar } from '../FenbiIcons';
+import { FeedComment, FeedPost } from '../../types/app';
+import { FenbiLogo, FenbiMascotAvatar, StatusBar } from '../FenbiIcons';
+import { UnifiedTabBar } from '../UnifiedTabBar';
+import {
+  INITIAL_COMMENTS_BY_POST,
+  LikeEffectButton,
+  PostDetailOverlay,
+  SharePostOverlay,
+} from '../DiscoverPostOverlays';
 
 interface DiscoverTabProps {
   coins: number;
   checkedInToday: boolean;
+  portalContainerRef?: React.RefObject<HTMLElement | null>;
   onCheckIn: () => void;
   onOpenSearch: () => void;
   onOpenAiTeacher: () => void;
@@ -25,20 +30,39 @@ interface DiscoverTabProps {
 const DISCOVER_TABS: FeedPost['category'][] = ['推荐', '圈子', '干货', '备考经验', '关注'];
 
 export const DiscoverTab: React.FC<DiscoverTabProps> = ({
-  coins,
-  checkedInToday,
-  onCheckIn,
+  portalContainerRef,
   onOpenSearch,
   onOpenAiTeacher,
 }) => {
   const [activeTab, setActiveTab] = useState<FeedPost['category']>('推荐');
   const [posts, setPosts] = useState<FeedPost[]>(INITIAL_FEED_POSTS);
-  const [showCheckInModal, setShowCheckInModal] = useState(false);
+  const [commentsMap, setCommentsMap] = useState<Record<string, FeedComment[]>>(
+    INITIAL_COMMENTS_BY_POST
+  );
   const [showComposer, setShowComposer] = useState(false);
-  const [newTitle, setNewTitle] = useState('');
   const [newContent, setNewContent] = useState('');
-  const [commentingPostId, setCommentingPostId] = useState<string | null>(null);
-  const [commentText, setCommentText] = useState('');
+  const [composerImages, setComposerImages] = useState<string[]>([]);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Full-screen Share & Post Detail overlays
+  const [sharingPostId, setSharingPostId] = useState<string | null>(null);
+  const [detailPostId, setDetailPostId] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMsg(null);
+    }, 1800);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const visiblePosts = posts.filter((p) => {
     if (activeTab === '推荐') return true;
@@ -46,11 +70,19 @@ export const DiscoverTab: React.FC<DiscoverTabProps> = ({
     return p.category === activeTab;
   });
 
+  const activeSharingPost = sharingPostId
+    ? posts.find((p) => p.id === sharingPostId) || null
+    : null;
+
+  const activeDetailPost = detailPostId
+    ? posts.find((p) => p.id === detailPostId) || null
+    : null;
+
   const toggleLike = (id: string) => {
     setPosts((prev) =>
       prev.map((p) =>
         p.id === id
-          ? { ...p, liked: !p.liked, likes: p.liked ? p.likes - 1 : p.likes + 1 }
+          ? { ...p, liked: !p.liked, likes: p.liked ? Math.max(0, p.likes - 1) : p.likes + 1 }
           : p
       )
     );
@@ -62,126 +94,208 @@ export const DiscoverTab: React.FC<DiscoverTabProps> = ({
     );
   };
 
-  const handlePublish = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newContent.trim()) return;
+  const toggleBookmark = (id: string) => {
+    setPosts((prev) =>
+      prev.map((p) => {
+        if (p.id !== id) return p;
+        const nextBookmarked = !p.bookmarked;
+        showToast(nextBookmarked ? '已收藏动态' : '已取消收藏');
+        return { ...p, bookmarked: nextBookmarked };
+      })
+    );
+  };
+
+  const handlePublish = () => {
+    if (!newContent.trim() && composerImages.length === 0) {
+      showToast('先说点什么再发表吧');
+      return;
+    }
     const post: FeedPost = {
       id: `user_${Date.now()}`,
-      author: '上岸备考同学',
+      author: '幸福大湖鱼 0331',
       authorType: 'user',
-      timeOrTag: '刚刚',
-      title: newTitle.trim() || undefined,
-      content: newContent.trim(),
+      timeOrTag: '刚刚 · 发布于北京',
+      content: newContent.trim() || '分享一张备考打卡图',
+      imageUrl: composerImages[0],
       category: activeTab === '推荐' || activeTab === '关注' ? '圈子' : activeTab,
       views: 1,
+      shares: 0,
       comments: 0,
       likes: 0,
       liked: false,
       followed: true,
     };
     setPosts((prev) => [post, ...prev]);
-    setNewTitle('');
     setNewContent('');
+    setComposerImages([]);
     setShowComposer(false);
+    showToast('动态已发表');
   };
 
-  const handleAddComment = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!commentingPostId || !commentText.trim()) return;
-    setPosts((prev) =>
-      prev.map((p) => (p.id === commentingPostId ? { ...p, comments: p.comments + 1 } : p))
-    );
-    setCommentText('');
-    setCommentingPostId(null);
+  const handleSelectComposerImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setComposerImages((prev) => [...prev.slice(0, 8), reader.result as string]);
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
   };
+
+  const handlePublishShare = (post: FeedPost, thought: string, alsoComment: boolean) => {
+    const sharePost: FeedPost = {
+      id: `share_${Date.now()}`,
+      author: '上岸备考同学',
+      authorType: 'user',
+      timeOrTag: '刚刚 · 转发分享',
+      content: thought || '转发了这条干货动态，一起加油上岸！',
+      category: '推荐',
+      views: 1,
+      shares: 0,
+      comments: 0,
+      likes: 0,
+      liked: false,
+      followed: true,
+      repostedPost: post.repostedPost || {
+        id: post.id,
+        author: post.author,
+        isPinned: post.isPinned,
+        hashtag: post.hashtag,
+        title: post.title,
+        content: post.content,
+        imageUrl: post.imageUrl,
+      },
+    };
+
+    setPosts((prev) => [
+      sharePost,
+      ...prev.map((p) =>
+        p.id === post.id
+          ? {
+              ...p,
+              shares: (p.shares || 0) + 1,
+              comments: alsoComment ? p.comments + 1 : p.comments,
+            }
+          : p
+      ),
+    ]);
+
+    if (alsoComment) {
+      const syncedComment: FeedComment = {
+        id: `c_share_${Date.now()}`,
+        author: '上岸备考同学',
+        badge: '国考',
+        timeLocation: '刚刚 · 来自北京',
+        content: thought || '转发分享了这条动态，干货满满！',
+        likes: 0,
+        liked: false,
+      };
+      setCommentsMap((prev) => ({
+        ...prev,
+        [post.id]: [syncedComment, ...(prev[post.id] || [])],
+      }));
+    }
+
+    setSharingPostId(null);
+    showToast(alsoComment ? '分享成功，已同步评论' : '分享成功');
+  };
+
+  const handleAddDetailComment = (postId: string, content: string, replyTo?: string) => {
+    const newComment: FeedComment = {
+      id: `c_${Date.now()}`,
+      author: '上岸备考同学',
+      badge: '行测',
+      timeLocation: '刚刚 · 来自北京',
+      content,
+      replyTo,
+      likes: 0,
+      liked: false,
+    };
+    setCommentsMap((prev) => ({
+      ...prev,
+      [postId]: [newComment, ...(prev[postId] || [])],
+    }));
+    setPosts((prev) =>
+      prev.map((p) => (p.id === postId ? { ...p, comments: p.comments + 1 } : p))
+    );
+    showToast('评论已发送');
+  };
+
+  const handleToggleCommentLike = (postId: string, commentId: string) => {
+    setCommentsMap((prev) => ({
+      ...prev,
+      [postId]: (prev[postId] || []).map((c) =>
+        c.id === commentId
+          ? { ...c, liked: !c.liked, likes: c.liked ? Math.max(0, c.likes - 1) : c.likes + 1 }
+          : c
+      ),
+    }));
+  };
+
+  const portalTarget = portalContainerRef?.current || null;
 
   return (
     <div className="relative flex-1 overflow-y-auto bg-[#F5F7FA] pb-24 no-scrollbar">
-      {/* Sticky Header */}
-      <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-100">
-        <div className="px-4 pt-2.5 pb-2 flex items-center justify-between">
-          <h1 className="text-[20px] font-bold text-slate-900">发现</h1>
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer"
-              aria-label="搜索发现内容"
-            >
-              <Search className="w-4 h-4" />
-            </button>
-            <div className="w-8 h-8 rounded-full overflow-hidden border border-slate-200">
-              <FenbiMascotAvatar className="w-full h-full" />
-            </div>
-          </div>
-        </div>
-
-        {/* Sub-tabs */}
-        <div className="px-4 flex items-center justify-between">
-          {DISCOVER_TABS.map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setActiveTab(t)}
-              className={`relative py-2.5 text-[14px] whitespace-nowrap cursor-pointer transition-colors ${
-                activeTab === t ? 'font-bold text-slate-900' : 'font-medium text-slate-500'
-              }`}
-            >
-              {t}
-              {activeTab === t && (
-                <span className="absolute left-1/2 -translate-x-1/2 bottom-0 w-4 h-[3px] rounded-full bg-[#3A7AFE]" />
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Hot search + Daily check-in bar */}
-      <div className="px-3.5 pt-3 space-y-2.5">
-        <div className="grid grid-cols-12 gap-2">
+      {/* Non-sticky Big Title Row (scrolls away cleanly when scrolling down) */}
+      <div className="bg-white px-4 pt-2.5 pb-2 flex items-center justify-between">
+        <h1 className="text-[20px] font-bold text-slate-900">发现</h1>
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={onOpenSearch}
-            className="col-span-8 bg-gradient-to-r from-[#FFF5F5] to-[#FFF9F2] rounded-xl px-3 py-2 flex items-center gap-2 text-left border border-rose-100/70 cursor-pointer"
+            className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer"
+            aria-label="搜索发现内容"
           >
-            <Flame className="w-4 h-4 text-rose-500 shrink-0" />
-            <span className="text-[12px] font-bold text-slate-900 shrink-0">热搜榜</span>
-            <span className="text-[12px] text-rose-600 truncate">特训营挑战赢奖励</span>
+            <Search className="w-4 h-4" />
           </button>
-
-          <button
-            type="button"
-            onClick={() => setShowCheckInModal(true)}
-            className="col-span-4 relative bg-gradient-to-r from-[#FFFBEB] to-[#FFF7E0] rounded-xl px-2.5 py-2 flex items-center justify-center gap-1.5 border border-amber-100 cursor-pointer"
-          >
-            <span className="absolute -top-1.5 right-1 px-1.5 py-0.2 rounded-full bg-rose-400 text-white text-[9px] font-bold">
-              {checkedInToday ? '已领' : '领粉币'}
-            </span>
-            <CalendarCheck2 className="w-4 h-4 text-amber-500 shrink-0" />
-            <span className="text-[12px] font-semibold text-slate-800 whitespace-nowrap">每日签到</span>
-          </button>
+          <div className="w-8 h-8 rounded-full overflow-hidden border border-slate-200">
+            <FenbiMascotAvatar className="w-full h-full" />
+          </div>
         </div>
+      </div>
 
-        {/* Feed Cards */}
+      {/* Sticky Category Sub-tabs Only (stays pinned at top on scroll) */}
+      <UnifiedTabBar
+        tabs={DISCOVER_TABS}
+        activeId={activeTab}
+        onChange={setActiveTab}
+        className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-100"
+      />
+
+      {/* Feed Cards */}
+      <div className="px-3.5 pt-3 space-y-2.5">
         {visiblePosts.map((post) => (
           <article
             key={post.id}
             className="bg-white rounded-2xl p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]"
           >
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 min-w-0">
-                {post.avatarUrl ? (
-                  <img
-                    src={post.avatarUrl}
-                    alt={post.author}
-                    referrerPolicy="no-referrer"
-                    className="w-9 h-9 rounded-full object-cover border border-slate-100 shrink-0"
-                  />
-                ) : (
-                  <div className="w-9 h-9 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 font-bold text-[13px] shrink-0">
-                    {post.author.slice(0, 1)}
-                  </div>
-                )}
+              <div
+                onClick={() => setDetailPostId(post.id)}
+                className="flex items-center gap-2.5 min-w-0 cursor-pointer"
+              >
+                <div className="relative shrink-0">
+                  {post.avatarUrl ? (
+                    <img
+                      src={post.avatarUrl}
+                      alt={post.author}
+                      referrerPolicy="no-referrer"
+                      className="w-9 h-9 rounded-full object-cover border border-slate-100"
+                    />
+                  ) : (
+                    <div className="w-9 h-9 rounded-full overflow-hidden border border-slate-100 bg-[#EEF4FF]">
+                      <FenbiMascotAvatar className="w-full h-full" />
+                    </div>
+                  )}
+                  {(post.authorType === 'official' || post.authorType === 'ai') && (
+                    <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#2E74FF] border-[1.5px] border-white flex items-center justify-center text-white text-[8px] font-extrabold leading-none">
+                      V
+                    </span>
+                  )}
+                </div>
                 <div className="min-w-0">
                   <div className="text-[14px] font-semibold text-slate-900 truncate">
                     {post.author}
@@ -203,22 +317,50 @@ export const DiscoverTab: React.FC<DiscoverTabProps> = ({
               </button>
             </div>
 
-            {post.title && (
-              <div className="mt-3 flex items-center gap-1.5">
-                {post.isPinned && (
-                  <span className="px-1.5 py-0.5 rounded bg-[#3A7AFE] text-white text-[10px] font-bold shrink-0">
-                    顶
-                  </span>
-                )}
-                <h2 className="text-[15.5px] font-bold text-slate-900 leading-snug">
-                  {post.title}
-                </h2>
-              </div>
-            )}
+            {/* Clickable Post Body -> Opens 动态详情 */}
+            <div onClick={() => setDetailPostId(post.id)} className="cursor-pointer">
+              {(post.title || post.hashtag) && (
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  {post.isPinned && (
+                    <span className="px-1.5 py-0.5 rounded bg-[#3A7AFE] text-white text-[10px] font-bold shrink-0">
+                      顶
+                    </span>
+                  )}
+                  {post.hashtag && (
+                    <span className="text-[14.5px] font-medium text-[#2E74FF]">{post.hashtag}</span>
+                  )}
+                  {post.title && (
+                    <h2 className="text-[15.5px] font-bold text-slate-900 leading-snug">
+                      {post.title}
+                    </h2>
+                  )}
+                </div>
+              )}
 
-            <p className="mt-2 text-[13.5px] text-slate-700 leading-relaxed whitespace-pre-line">
-              {post.content}
-            </p>
+              <p className="mt-2 text-[13.5px] text-slate-700 leading-relaxed whitespace-pre-line">
+                {post.content}
+              </p>
+
+              {/* Reposted Quoted Post Card */}
+              {post.repostedPost && (
+                <div className="mt-2.5 rounded-xl bg-[#F7F8FA] p-3 border border-slate-100/80">
+                  <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-slate-800">
+                    {post.repostedPost.isPinned && (
+                      <span className="px-1 py-[1px] rounded bg-[#3A7AFE] text-white text-[9.5px] font-bold">
+                        顶
+                      </span>
+                    )}
+                    <span className="truncate">
+                      @{post.repostedPost.author}
+                      {post.repostedPost.title ? ` · ${post.repostedPost.title}` : ''}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[12.5px] text-slate-500 leading-relaxed line-clamp-2">
+                    {post.repostedPost.content}
+                  </p>
+                </div>
+              )}
+            </div>
 
             {post.hasImagePlaceholder && (
               <div
@@ -230,30 +372,40 @@ export const DiscoverTab: React.FC<DiscoverTabProps> = ({
               </div>
             )}
 
-            {/* Post metrics */}
-            <div className="mt-3.5 pt-2.5 border-t border-slate-50 flex items-center justify-between text-[12px] text-slate-400 tabular-nums">
-              <span className="inline-flex items-center gap-1">
-                <Eye className="w-3.5 h-3.5" />
-                <span>{post.views}</span>
-              </span>
+            {/* Bottom 3 Action Bar: 分享 - 评论 - 点赞 */}
+            <div className="mt-3.5 pt-2.5 border-t border-slate-100/80 grid grid-cols-3 items-center text-[12.5px] text-slate-500 tabular-nums">
+              {/* 1. Share / Repost */}
               <button
                 type="button"
-                onClick={() => setCommentingPostId(post.id)}
-                className="inline-flex items-center gap-1 hover:text-slate-700 cursor-pointer"
+                onClick={() => setSharingPostId(post.id)}
+                className="inline-flex items-center justify-center gap-1.5 py-1 rounded-lg hover:bg-slate-50 hover:text-slate-800 transition-colors cursor-pointer"
+                aria-label="分享动态"
               >
-                <MessageSquare className="w-3.5 h-3.5" />
-                <span>{post.comments}</span>
+                <ExternalLink className="w-[15px] h-[15px]" strokeWidth={1.75} />
+                <span>{post.shares && post.shares > 0 ? post.shares : '分享'}</span>
               </button>
+
+              {/* 2. Comment -> Opens 动态详情 */}
               <button
                 type="button"
-                onClick={() => toggleLike(post.id)}
-                className={`inline-flex items-center gap-1 cursor-pointer transition-colors ${
-                  post.liked ? 'text-[#3A7AFE] font-semibold' : 'hover:text-slate-700'
-                }`}
+                onClick={() => setDetailPostId(post.id)}
+                className="inline-flex items-center justify-center gap-1.5 py-1 rounded-lg hover:bg-slate-50 hover:text-slate-800 transition-colors cursor-pointer"
+                aria-label="查看评论与动态详情"
               >
-                <ThumbsUp className="w-3.5 h-3.5" />
-                <span>{post.likes}</span>
+                <MessageSquare className="w-[15px] h-[15px]" strokeWidth={1.75} />
+                <span>{post.comments > 0 ? post.comments : '评论'}</span>
               </button>
+
+              {/* 3. Like -> Celebratory Burst Effect in place (no new page) */}
+              <div className="flex items-center justify-center">
+                <LikeEffectButton
+                  liked={!!post.liked}
+                  count={post.likes}
+                  onToggle={() => toggleLike(post.id)}
+                  size="md"
+                  className="py-1 px-2.5 rounded-lg hover:bg-slate-50"
+                />
+              </div>
             </div>
           </article>
         ))}
@@ -265,7 +417,7 @@ export const DiscoverTab: React.FC<DiscoverTabProps> = ({
         )}
       </div>
 
-      {/* Floating Compose Button (Screenshot 11) */}
+      {/* Floating Compose Button */}
       <button
         type="button"
         onClick={() => setShowComposer(true)}
@@ -275,116 +427,214 @@ export const DiscoverTab: React.FC<DiscoverTabProps> = ({
         <PenSquare className="w-5 h-5" />
       </button>
 
-      {/* Check-in Modal */}
-      {showCheckInModal && (
-        <div className="absolute inset-0 bg-black/50 z-30 flex items-center justify-center px-6">
-          <div className="w-full max-w-[300px] bg-white rounded-3xl p-5 text-center shadow-2xl animate-fade-scale">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-3">
-              <CalendarCheck2 className="w-6 h-6" />
-            </div>
-            <h3 className="text-[17px] font-bold text-slate-900">每日备考签到</h3>
-            <p className="text-[12.5px] text-slate-500 mt-1 tabular-nums">
-              当前粉币余额：<strong className="text-amber-600">{coins}</strong> 粉币
-            </p>
-            <div className="mt-4">
-              {checkedInToday ? (
-                <div className="py-2.5 rounded-full bg-emerald-50 text-emerald-700 text-[13px] font-semibold flex items-center justify-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>今日已签到（+20 粉币）</span>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onCheckIn}
-                  className="w-full h-10 rounded-full bg-[#3A7AFE] text-white text-[14px] font-semibold cursor-pointer"
-                >
-                  立即签到领 +20 粉币
-                </button>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowCheckInModal(false)}
-              className="mt-3 text-[12.5px] text-slate-400 hover:text-slate-600 cursor-pointer"
-            >
-              关闭
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Full-Screen 1:1 发表 Composer Page (Matches Screenshot 3) */}
+      {showComposer &&
+        portalTarget &&
+        createPortal(
+          <div className="absolute inset-0 z-[75] bg-white flex flex-col animate-slide-up">
+            <StatusBar time="9:41" />
 
-      {/* Composer Modal */}
-      {showComposer && (
-        <div className="absolute inset-0 bg-black/50 z-30 flex items-end">
-          <form
-            onSubmit={handlePublish}
-            className="w-full bg-white rounded-t-3xl p-5 space-y-3 animate-slide-up"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-[15.5px] font-bold text-slate-900">发布备考动态</h3>
+            {/* Top Action Bar: 取消 / 发表 */}
+            <div className="h-[44px] px-4 flex items-center justify-between bg-white shrink-0">
               <button
                 type="button"
                 onClick={() => setShowComposer(false)}
-                className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer"
+                className="text-[16px] font-normal text-[#1E222B] cursor-pointer hover:opacity-75 transition-opacity"
               >
-                <X className="w-4 h-4" />
+                取消
+              </button>
+              <button
+                type="button"
+                onClick={handlePublish}
+                className="text-[16px] font-medium text-[#2E74FF] cursor-pointer hover:opacity-80 transition-opacity"
+              >
+                发表
               </button>
             </div>
-            <input
-              type="text"
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              placeholder="标题（选填）"
-              className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-[13.5px] outline-none focus:border-[#3A7AFE]"
-            />
-            <textarea
-              rows={4}
-              value={newContent}
-              onChange={(e) => setNewContent(e.target.value)}
-              placeholder="分享今天的刷题心得、笔记或备考疑问..."
-              className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-[13.5px] outline-none focus:border-[#3A7AFE] resize-none"
-            />
-            <button
-              type="submit"
-              className="w-full h-11 rounded-full bg-[#3A7AFE] text-white text-[14.5px] font-semibold cursor-pointer"
-            >
-              立即发布
-            </button>
-          </form>
-        </div>
-      )}
 
-      {/* Quick Comment Modal */}
-      {commentingPostId && (
-        <div className="absolute inset-0 bg-black/45 z-30 flex items-end">
-          <form
-            onSubmit={handleAddComment}
-            className="w-full bg-white rounded-t-2xl p-4 flex items-center gap-2 animate-slide-up"
-          >
-            <input
-              type="text"
-              autoFocus
-              value={commentText}
-              onChange={(e) => setCommentText(e.target.value)}
-              placeholder="写下你的评论..."
-              className="flex-1 h-10 px-3 rounded-full bg-slate-100 text-[13.5px] outline-none"
-            />
-            <button
-              type="submit"
-              className="px-4 h-10 rounded-full bg-[#3A7AFE] text-white text-[13px] font-semibold cursor-pointer"
-            >
-              发送
-            </button>
-            <button
-              type="button"
-              onClick={() => setCommentingPostId(null)}
-              className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </form>
-        </div>
-      )}
+            {/* Editor Body */}
+            <div className="flex-1 px-4 pt-3 pb-6 overflow-y-auto no-scrollbar flex flex-col">
+              <textarea
+                value={newContent}
+                onChange={(e) => setNewContent(e.target.value)}
+                placeholder="说点什么..."
+                autoFocus
+                className="w-full min-h-[168px] text-[16px] text-[#1E222B] placeholder:text-[#C5CBD6] leading-relaxed bg-transparent outline-none resize-none"
+              />
+
+              {/* Image Grid + Rounded Square "+" Picker Tile */}
+              <div className="mt-2 flex flex-wrap items-center gap-2.5">
+                {composerImages.map((src, idx) => (
+                  <div
+                    key={idx}
+                    className="relative w-[78px] h-[78px] rounded-[8px] overflow-hidden bg-[#F7F8FA]"
+                  >
+                    <img
+                      src={src}
+                      alt={`已选图片 ${idx + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setComposerImages((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      aria-label="删除图片"
+                      className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/55 text-white flex items-center justify-center cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+
+                {composerImages.length < 9 && (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    aria-label="添加图片"
+                    className="w-[78px] h-[78px] rounded-[8px] bg-[#F7F8FA] hover:bg-[#EFF2F6] active:scale-95 transition-all flex items-center justify-center cursor-pointer"
+                  >
+                    <svg viewBox="0 0 28 28" fill="none" className="w-[26px] h-[26px]">
+                      <path
+                        d="M14 5V23M5 14H23"
+                        stroke="#C5CBD6"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </button>
+                )}
+              </div>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleSelectComposerImage}
+                className="hidden"
+              />
+            </div>
+
+            {/* Bottom 4-Action Toolbar: 好友 / 话题 / 长文 / 草稿 */}
+            <div className="shrink-0 bg-white border-t border-[#F0F2F5] px-2 pt-2.5 pb-7">
+              <div className="grid grid-cols-4 items-center">
+                {/* 好友 */}
+                <button
+                  type="button"
+                  onClick={() => setNewContent((prev) => `${prev}@备考搭子 `)}
+                  className="relative flex items-center justify-center gap-1.5 py-1.5 text-[13.5px] text-[#7D8594] hover:text-[#1E222B] cursor-pointer"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="w-[20px] h-[20px] rounded-full rounded-br-[4px] bg-[#FF6B1A] text-white text-[12px] font-bold flex items-center justify-center leading-none"
+                  >
+                    @
+                  </span>
+                  <span>好友</span>
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 w-[1px] h-3.5 bg-[#ECEFF4]"
+                  />
+                </button>
+
+                {/* 话题 */}
+                <button
+                  type="button"
+                  onClick={() => setNewContent((prev) => `${prev}#2027国省考上岸打卡# `)}
+                  className="relative flex items-center justify-center gap-1.5 py-1.5 text-[13.5px] text-[#7D8594] hover:text-[#1E222B] cursor-pointer"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="w-[20px] h-[20px] rounded-full rounded-br-[4px] bg-[#3A7AFE] text-white text-[12px] font-bold flex items-center justify-center leading-none"
+                  >
+                    #
+                  </span>
+                  <span>话题</span>
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 w-[1px] h-3.5 bg-[#ECEFF4]"
+                  />
+                </button>
+
+                {/* 长文 */}
+                <button
+                  type="button"
+                  onClick={() => showToast('已切换长文排版模式')}
+                  className="relative flex items-center justify-center gap-1.5 py-1.5 text-[13.5px] text-[#7D8594] hover:text-[#1E222B] cursor-pointer"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="w-[19px] h-[19px] rounded-[5px] bg-[#FFB300] flex flex-col items-center justify-center gap-[2.5px] px-[4px]"
+                  >
+                    <span className="w-full h-[1.8px] rounded-full bg-white" />
+                    <span className="w-[70%] self-start h-[1.8px] rounded-full bg-white" />
+                  </span>
+                  <span>长文</span>
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 w-[1px] h-3.5 bg-[#ECEFF4]"
+                  />
+                </button>
+
+                {/* 草稿 */}
+                <button
+                  type="button"
+                  onClick={() => showToast('内容已保存至草稿箱')}
+                  className="flex items-center justify-center gap-1.5 py-1.5 text-[13.5px] text-[#7D8594] hover:text-[#1E222B] cursor-pointer"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="w-[19px] h-[19px] rounded-[5px] bg-[#3A7AFE] flex items-center justify-center"
+                  >
+                    <svg viewBox="0 0 14 14" fill="none" className="w-[11px] h-[11px]">
+                      <path
+                        d="M9.6 2.6L11.4 4.4L5 10.8H3.2V9L9.6 2.6Z"
+                        fill="#FFFFFF"
+                      />
+                    </svg>
+                  </span>
+                  <span>草稿</span>
+                </button>
+              </div>
+            </div>
+          </div>,
+          portalTarget
+        )}
+
+      {/* Full-Screen 动态详情 Page (Triggered by 评论 or tapping post content) */}
+      <PostDetailOverlay
+        post={activeDetailPost}
+        comments={activeDetailPost ? commentsMap[activeDetailPost.id] || [] : []}
+        portalContainer={portalTarget}
+        onClose={() => setDetailPostId(null)}
+        onToggleFollow={toggleFollow}
+        onToggleLikePost={toggleLike}
+        onToggleBookmark={toggleBookmark}
+        onOpenShare={(post) => setSharingPostId(post.id)}
+        onAddComment={handleAddDetailComment}
+        onToggleCommentLike={handleToggleCommentLike}
+        onOpenAiTeacher={onOpenAiTeacher}
+      />
+
+      {/* Full-Screen 分享转发 Page (Triggered by 分享 on card or detail bottom bar) */}
+      <SharePostOverlay
+        post={activeSharingPost}
+        portalContainer={portalTarget}
+        onClose={() => setSharingPostId(null)}
+        onPublishShare={handlePublishShare}
+      />
+
+      {/* Subtle Floating Toast Feedback */}
+      {toastMsg &&
+        portalTarget &&
+        createPortal(
+          <div className="pointer-events-none absolute inset-x-0 bottom-24 z-[90] flex justify-center px-6">
+            <div className="px-4 py-2 rounded-full bg-slate-900/88 text-white text-[12.5px] font-medium shadow-lg backdrop-blur-md animate-fade-scale">
+              {toastMsg}
+            </div>
+          </div>,
+          portalTarget
+        )}
     </div>
   );
 };

@@ -49,6 +49,7 @@ export function App() {
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [featureTitle, setFeatureTitle] = useState('');
   const [showPracticeGuide, setShowPracticeGuide] = useState(true);
+  const [hasSeenMyCoursesGuide, setHasSeenMyCoursesGuide] = useState(false);
   const phoneFrameRef = useRef<HTMLElement>(null);
 
   const handleOpenFeature = (title: string) => {
@@ -78,8 +79,7 @@ export function App() {
       docId === 'goal_exam' ||
       docId === 'goal_stage' ||
       docId === 'goal_region' ||
-      docId === 'goal_type' ||
-      docId === 'welcome_gift'
+      docId === 'goal_type'
     ) {
       setView({ kind: 'onboarding', screen: docId });
       return;
@@ -104,7 +104,7 @@ export function App() {
         {/* Interactive Mobile App Frame */}
         <main
           ref={phoneFrameRef}
-          className="relative w-full h-screen lg:w-[390px] lg:h-[820px] lg:rounded-[40px] lg:border-[8px] lg:border-slate-900 bg-white lg:shadow-[0_24px_60px_rgba(15,23,42,0.18)] overflow-hidden flex flex-col shrink-0"
+          className="relative w-full h-screen lg:w-[390px] lg:h-[844px] lg:rounded-[48px] lg:border-[8px] lg:border-slate-900 bg-white lg:shadow-[0_24px_60px_rgba(15,23,42,0.18)] overflow-hidden flex flex-col shrink-0"
         >
           {view.kind === 'onboarding' && (
             <OnboardingFlow
@@ -152,19 +152,11 @@ export function App() {
                     : view.tab === 'practice'
                     ? 'bg-[#F7F8FB]'
                     : view.tab === 'me'
-                    ? 'bg-[#E8F1FD]'
+                    ? 'bg-[#EDF4FF]'
                     : 'bg-white'
                 }`}
               >
-                <StatusBar
-                  time={
-                    view.tab === 'practice'
-                      ? '2:25'
-                      : view.tab === 'course'
-                      ? '2:23'
-                      : '2:24'
-                  }
-                />
+                <StatusBar time="9:41" />
               </div>
 
               {view.tab === 'practice' && (
@@ -196,6 +188,7 @@ export function App() {
                 <CourseTab
                   initialCategory={examProfile.stage === '面试' ? '公考面试' : '公考笔试'}
                   onOpenSearch={() => setActiveModal('search')}
+                  onOpenMyCourses={() => setActiveModal('my_courses')}
                   onOpenFeature={handleOpenFeature}
                 />
               )}
@@ -204,6 +197,7 @@ export function App() {
                 <DiscoverTab
                   coins={user.coins}
                   checkedInToday={user.checkedInToday}
+                  portalContainerRef={phoneFrameRef}
                   onCheckIn={() =>
                     setUser((prev) =>
                       prev.checkedInToday
@@ -211,7 +205,7 @@ export function App() {
                         : { ...prev, checkedInToday: true, coins: prev.coins + 20 }
                     )
                   }
-                  onOpenSearch={() => setActiveModal('search')}
+                  onOpenSearch={() => setActiveModal('discover_search')}
                   onOpenAiTeacher={() => setActiveModal('ai_teacher')}
                 />
               )}
@@ -228,6 +222,8 @@ export function App() {
                     }))
                   }
                   onOpenAiTeacher={() => setActiveModal('ai_teacher')}
+                  onOpenMyCourses={() => setActiveModal('my_courses')}
+                  portalContainerRef={phoneFrameRef}
                 />
               )}
 
@@ -235,7 +231,7 @@ export function App() {
               <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-3 pb-3 pt-4">
                 <nav
                   aria-label="主导航"
-                  className="pointer-events-auto relative h-[62px] rounded-full p-[4px] bg-white/24 backdrop-blur-[8px] backdrop-saturate-[2.1] backdrop-contrast-[1.06] backdrop-brightness-[1.04] border border-white/80 shadow-[0_12px_32px_rgba(15,23,42,0.13),0_3px_10px_rgba(15,23,42,0.06),0_0_0_0.5px_rgba(15,23,42,0.05),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-1.5px_2px_rgba(255,255,255,0.65),inset_0_0_12px_rgba(255,255,255,0.22)]"
+                  className="pointer-events-auto relative h-[62px] rounded-full p-[4px] bg-white/24 backdrop-blur-[8px] backdrop-saturate-[2.1] backdrop-contrast-[1.06] backdrop-brightness-[1.04] border border-white/80 shadow-[0_10px_24px_rgba(46,116,255,0.11),0_3px_10px_rgba(46,116,255,0.06),0_0_0_0.5px_rgba(46,116,255,0.08),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-1.5px_2px_rgba(255,255,255,0.65),inset_0_0_12px_rgba(255,255,255,0.22)]"
                 >
                   {/* Apple Liquid Glass curved optical specular reflection */}
                   <div
@@ -252,7 +248,7 @@ export function App() {
                     {/* Sliding active Apple glass lens capsule */}
                     <span
                       aria-hidden="true"
-                      className={`pointer-events-none absolute top-0 bottom-0 left-0 w-1/4 rounded-full bg-gradient-to-b from-white/88 via-white/70 to-white/82 backdrop-blur-[4px] border border-white/95 shadow-[0_4px_14px_rgba(15,23,42,0.09),0_1px_3px_rgba(15,23,42,0.05),inset_0_1.5px_1px_rgba(255,255,255,1),inset_0_-1px_2px_rgba(15,23,42,0.04)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      className={`pointer-events-none absolute top-0 bottom-0 left-0 w-1/4 rounded-full bg-gradient-to-b from-white/88 via-white/70 to-white/82 backdrop-blur-[4px] border border-white/95 shadow-[0_4px_12px_rgba(46,116,255,0.09),0_1px_3px_rgba(46,116,255,0.05),inset_0_1.5px_1px_rgba(255,255,255,1),inset_0_-1px_2px_rgba(46,116,255,0.05)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         view.tab === 'practice'
                           ? 'translate-x-0'
                           : view.tab === 'course'
@@ -319,10 +315,12 @@ export function App() {
                 }}
               />
 
-              {/* Global Modals (Search, More Grid, AI Teacher, Feature Preview) */}
+              {/* Global Modals (Search, My Courses, More Grid, AI Teacher, Feature Preview) */}
               <GlobalModals
                 modal={activeModal}
                 featureTitle={featureTitle}
+                hasSeenMyCoursesGuide={hasSeenMyCoursesGuide}
+                onCompleteMyCoursesGuide={() => setHasSeenMyCoursesGuide(true)}
                 onClose={() => setActiveModal(null)}
                 onJumpTab={(tab) => setView({ kind: 'main', tab })}
                 onStartQuiz={(subjectId) => setView({ kind: 'quiz', subjectId })}
@@ -339,6 +337,7 @@ export function App() {
           onJumpToDocScreen={handleJumpToDocScreen}
           onRestartOnboarding={() => {
             setShowPracticeGuide(true);
+            setHasSeenMyCoursesGuide(false);
             setView({ kind: 'onboarding', screen: 'agreement' });
           }}
         />

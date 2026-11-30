@@ -7,8 +7,18 @@ import {
   SubjectItem,
 } from '../types/app';
 
+export const MY_USER_AVATAR = '/assets/aistudio/image_f6804a82.png';
 export const AI_TEACHER_AVATAR = '/src/assets/images/ai_teacher_avatar_1795503556865.jpg';
 export const ESSAY_BANNER_IMAGE = '/src/assets/images/essay_banner_lecturer_1795503556786.jpg';
+
+export const CONTENT_AVATARS = {
+  xingceClass: '/src/assets/images/avatar_xingce_class_1796009020769.jpg',
+  seniorZhou: '/src/assets/images/avatar_senior_zhou_1796009021574.jpg',
+  shenlunQuotes: '/src/assets/images/avatar_shenlun_quotes_1796009022621.jpg',
+  studyCircle: '/src/assets/images/avatar_study_circle_1796009023961.jpg',
+  studentGirl: '/src/assets/images/avatar_student_girl_1796009025573.jpg',
+  studentCat: '/src/assets/images/avatar_student_cat_1796009025827.jpg',
+} as const;
 
 export const EXAM_CATEGORIES: string[] = [
   '公务员', '事业单位', '军队文职',
@@ -725,6 +735,7 @@ export const INITIAL_FEED_POSTS: FeedPost[] = [
     id: 'f1',
     author: '行测小讲堂',
     authorType: 'official',
+    avatarUrl: CONTENT_AVATARS.xingceClass,
     timeOrTag: '推荐干货',
     isPinned: true,
     title: '平面拼合',
@@ -755,6 +766,7 @@ export const INITIAL_FEED_POSTS: FeedPost[] = [
     id: 'f3',
     author: '上岸学长周同学',
     authorType: 'user',
+    avatarUrl: CONTENT_AVATARS.seniorZhou,
     timeOrTag: '2小时前 · 江苏进面',
     title: '行测从 61 分到 76 分，我在最后 30 天做了这三件事',
     content: '1. 每天早上 8:30 严格卡表做一组资料分析（20 题控制在 22 分钟内）；2. 把近 5 年政治理论和常识真题的错题选项全部标注出处；3. 晚上复盘言语理解的高频成语搭配，正确率稳定提升到 85% 以上！',
@@ -769,6 +781,7 @@ export const INITIAL_FEED_POSTS: FeedPost[] = [
     id: 'f4',
     author: '申论大作文每日金句',
     authorType: 'official',
+    avatarUrl: CONTENT_AVATARS.shenlunQuotes,
     timeOrTag: '昨天 20:10',
     title: '【干货】2027 国省考申论一类文通用“五段三分式”开头模版',
     content: '开头建议三步走：时代背景切入 + 核心矛盾点破 + 总论点亮明。例如：“基层治理千头万绪，唯有以数字赋能为抓手、以人民需求为导向，方能打通服务群众的‘最后一公里’。”',
@@ -783,6 +796,7 @@ export const INITIAL_FEED_POSTS: FeedPost[] = [
     id: 'f5',
     author: '国考打卡互助圈',
     authorType: 'user',
+    avatarUrl: CONTENT_AVATARS.studyCircle,
     timeOrTag: '10分钟前 · 圈子热议',
     title: '今天你刷政治理论了吗？组队打卡第 18 天',
     content: '今日目标：政治理论 30 题 + 资料分析 4 篇。坚持到考前一天，欢迎在评论区留下你的今日正确率互相监督！',
@@ -860,15 +874,7 @@ export const SCREEN_DOCS: ScreenDocNode[] = [
     title: '国考类型选择页',
     subtitle: '副省类 / 地市类 / 行政执法类 / 公安类',
     elements: ['返回标签 < 国考', '4大考试类别卡片'],
-    actions: [{ trigger: '选择任一类别', target: '新人福利选择页' }],
-  },
-  {
-    id: 'welcome_gift',
-    screenshotNo: '07',
-    title: '新人福利选择页',
-    subtitle: '资料包 / 会员卡 / 求职答疑',
-    elements: ['新人专属福利卡片', '全部都要', '放弃福利'],
-    actions: [{ trigger: '领取或放弃福利', target: '主界面 · 练习Tab' }],
+    actions: [{ trigger: '选择任一类别', target: '主界面 · 练习Tab' }],
   },
   {
     id: 'practice',

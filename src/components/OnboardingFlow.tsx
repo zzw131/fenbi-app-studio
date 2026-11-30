@@ -4,7 +4,6 @@ import {
   ChevronRight,
   Check,
   ShieldCheck,
-  Gift,
   X,
   ArrowRight,
   Lock,
@@ -14,7 +13,6 @@ import {
   EXAM_CATEGORIES,
   GUOKAO_TYPES,
   REGIONS,
-  WELCOME_GIFTS,
 } from '../data/fenbiData';
 import { ExamProfile, OnboardingScreen } from '../types/app';
 import { FenbiLogo, StatusBar } from './FenbiIcons';
@@ -56,9 +54,6 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   const trackRef = useRef<HTMLDivElement>(null);
   const TARGET_X = 176;
   const MAX_TRACK_X = 236;
-
-  // Welcome gifts
-  const [selectedGifts, setSelectedGifts] = useState<string[]>(['pack', 'vip', 'plan']);
 
   const handleSliderMove = (clientX: number) => {
     if (!isDragging || captchaPassed || !trackRef.current) return;
@@ -736,119 +731,37 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   }
 
   // Screen 06: 考试类别选择页
-  if (screen === 'goal_type') {
-    return (
-      <div className="flex flex-col h-full bg-gradient-to-b from-[#F4F7FC] via-[#F7F9FD] to-white">
-        <StatusBar time="2:14" />
-        {renderGuideHeader('goal_region', '报考地区')}
-
-        <div className="text-center px-6 pt-2 pb-4 shrink-0">
-          <h1 className="text-[21px] font-bold text-slate-800 tracking-tight">你的目标考试是？</h1>
-          <p className="text-[12px] text-slate-400 mt-1.5">
-            已选「{examProfile.region}」，请选择考试类别
-          </p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-6 flex flex-col no-scrollbar">
-          <div className="my-auto py-2 space-y-3.5 max-w-[270px] w-full mx-auto">
-            {GUOKAO_TYPES.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  onUpdateProfile({ categoryType: item.label });
-                  onNavigate('welcome_gift');
-                }}
-                className="w-full h-13 px-6 rounded-full bg-white flex items-center justify-center text-[15px] font-semibold text-slate-800 shadow-[0_4px_14px_rgba(15,23,42,0.025)] border border-slate-100 hover:border-[#3A7AFE] hover:text-[#3A7AFE] active:scale-[0.98] transition-all cursor-pointer"
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {renderGuideFooter()}
-      </div>
-    );
-  }
-
-  // Screen 07: 新人福利选择页
   return (
-    <div className="relative flex flex-col h-full bg-gradient-to-b from-[#EDF4FF] via-[#F7FAFF] to-white">
-      <StatusBar time="2:15" />
-      {renderGuideHeader('goal_type', '考试类别')}
+    <div className="flex flex-col h-full bg-gradient-to-b from-[#F4F7FC] via-[#F7F9FD] to-white">
+      <StatusBar time="2:14" />
+      {renderGuideHeader('goal_region', '报考地区')}
 
-      <div className="px-6 pt-3 pb-4 text-center shrink-0">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3A7AFE]/10 text-[#3A7AFE] text-[12px] font-medium mb-2.5">
-          <Gift className="w-3.5 h-3.5" />
-          <span>已定制：{examProfile.region} · {examProfile.categoryType}</span>
-        </div>
-        <h1 className="text-[22px] font-bold text-slate-900">新人专属备考福利</h1>
-        <p className="text-[12.5px] text-slate-500 mt-1">为你匹配上岸起步权益，可多选免费领取</p>
-      </div>
-
-      <div className="flex-1 px-5 overflow-y-auto flex flex-col no-scrollbar">
-        <div className="my-auto py-2 space-y-3 w-full">
-          {WELCOME_GIFTS.map((gift) => {
-            const checked = selectedGifts.includes(gift.id);
-            return (
-              <button
-                key={gift.id}
-                type="button"
-                onClick={() =>
-                  setSelectedGifts((prev) =>
-                    prev.includes(gift.id) ? prev.filter((i) => i !== gift.id) : [...prev, gift.id]
-                  )
-                }
-                className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
-                  checked
-                    ? 'bg-white border-[#3A7AFE] shadow-[0_4px_14px_rgba(58,122,254,0.06)]'
-                    : 'bg-white/80 border-slate-100 text-slate-500'
-                }`}
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[15px] font-bold text-slate-900">{gift.title}</span>
-                    <span className="text-[11px] font-medium text-[#3A7AFE] bg-[#EEF4FF] px-1.5 py-0.5 rounded">
-                      {gift.tag}
-                    </span>
-                  </div>
-                  <p className="text-[12px] text-slate-500 mt-1">{gift.subtitle}</p>
-                </div>
-                <div
-                  className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                    checked ? 'bg-[#3A7AFE] text-white' : 'border border-slate-300 bg-slate-50'
-                  }`}
-                >
-                  {checked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="px-5 pt-3 pb-4 flex flex-col items-center gap-2.5 shrink-0 bg-gradient-to-t from-white via-white to-transparent">
-        <button
-          type="button"
-          onClick={() => onFinishOnboarding(WELCOME_GIFTS.map((g) => g.id))}
-          className="w-full h-12 rounded-full bg-gradient-to-r from-[#4285FF] to-[#2F6BFF] text-white text-[15px] font-semibold shadow-[0_6px_18px_rgba(58,122,254,0.16)] flex items-center justify-center active:scale-[0.98] transition-transform cursor-pointer"
-        >
-          <span>全部都要 · 立即开启备考</span>
-        </button>
-        {selectedGifts.length > 0 && selectedGifts.length < WELCOME_GIFTS.length && (
-          <button
-            type="button"
-            onClick={() => onFinishOnboarding(selectedGifts)}
-            className="w-full h-10 rounded-full border border-[#3A7AFE]/40 text-[#3A7AFE] text-[13.5px] font-medium cursor-pointer"
-          >
-            仅领取已选 {selectedGifts.length} 项
-          </button>
-        )}
-        <p className="text-center text-[12px] text-slate-400 pt-1">
-          该信息可随时在首页更改
+      <div className="text-center px-6 pt-2 pb-4 shrink-0">
+        <h1 className="text-[21px] font-bold text-slate-800 tracking-tight">你的目标考试是？</h1>
+        <p className="text-[12px] text-slate-400 mt-1.5">
+          已选「{examProfile.region}」，请选择考试类别
         </p>
       </div>
+
+      <div className="flex-1 overflow-y-auto px-6 flex flex-col no-scrollbar">
+        <div className="my-auto py-2 space-y-3.5 max-w-[270px] w-full mx-auto">
+          {GUOKAO_TYPES.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                onUpdateProfile({ categoryType: item.label });
+                onFinishOnboarding([], 'practice');
+              }}
+              className="w-full h-13 px-6 rounded-full bg-white flex items-center justify-center text-[15px] font-semibold text-slate-800 shadow-[0_4px_14px_rgba(15,23,42,0.025)] border border-slate-100 hover:border-[#3A7AFE] hover:text-[#3A7AFE] active:scale-[0.98] transition-all cursor-pointer"
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {renderGuideFooter()}
     </div>
   );
 };
