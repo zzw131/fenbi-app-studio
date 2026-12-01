@@ -211,3 +211,85 @@
 .animate-like-s5 { animation: likeSparkle5 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 .animate-like-s6 { animation: likeSparkle6 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #EAEEF5 25%,
+    #F5F7FB 50%,
+    #EAEEF5 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.35s ease-in-out infinite;
+}
+
+.skeleton-shimmer-blue {
+  background: linear-gradient(
+    90deg,
+    #E2ECFF 25%,
+    #F0F6FF 50%,
+    #E2ECFF 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.35s ease-in-out infinite;
+}
+
+@keyframes contentReveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-content-reveal {
+  animation: contentReveal 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes sweepShine {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+  }
+  42% {
+    transform: translateX(260%) skewX(-24deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-24deg);
+  }
+}
+
+.btn-sweep-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sweep-shine::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 42%;
+  height: 140%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.68) 48%,
+    rgba(255, 255, 255, 0.12) 100%
+  );
+  pointer-events: none;
+  animation: sweepShine 2.5s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+}
+
+
+

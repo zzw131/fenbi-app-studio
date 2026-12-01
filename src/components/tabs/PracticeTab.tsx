@@ -6,6 +6,7 @@
 import React, { useRef, useState } from 'react';
 import { ExamProfile, SubjectItem } from '../../types/app';
 import { UnifiedTabBar } from '../UnifiedTabBar';
+import { PracticeContentSkeleton, useContentSwitchSkeleton } from '../TabSkeleton';
 
 interface PracticeTabProps {
   examProfile: ExamProfile;
@@ -1311,6 +1312,8 @@ export const PracticeTab: React.FC<PracticeTabProps> = ({
   const [kingkongPage, setKingkongPage] = useState(0);
   // 顶部分类栏当前选中项
   const [activeCategoryTab, setActiveCategoryTab] = useState(0);
+  const { isSwitching: isCategorySwitching, triggerSwitch: triggerCategorySwitch } =
+    useContentSwitchSkeleton(240);
 
   const togglePrimary = (id: string) => {
     setExpandedPrimary((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -1549,9 +1552,10 @@ export const PracticeTab: React.FC<PracticeTabProps> = ({
           activeId={activeCategoryId}
           onChange={(id) => {
             const nextIdx = topCategoryTabs.findIndex((t) => t.id === id);
-            if (nextIdx >= 0) {
+            if (nextIdx >= 0 && nextIdx !== activeCategoryTab) {
               setActiveCategoryTab(nextIdx);
               setBannerPage(0);
+              triggerCategorySwitch();
             }
           }}
           className="sticky top-0 z-30 border-b border-[#ECEDF2] shadow-[0_2px_5px_rgba(0,0,0,0.015)] bg-[#F7F8FB]/95 backdrop-blur-md"
@@ -1574,6 +1578,10 @@ export const PracticeTab: React.FC<PracticeTabProps> = ({
           }
         />
 
+        {isCategorySwitching ? (
+          <PracticeContentSkeleton />
+        ) : (
+          <div key={activeCategoryId} className="animate-content-reveal">
           {/* 4. Hero Banner（支持左右滑动/拖拽切换，每次显示 1 张，指示圆点居中） */}
           <div className="px-3.5 pt-3.5">
             <div className="relative w-full h-[154px] rounded-[16px] overflow-hidden shadow-[0_4px_16px_rgba(38,29,100,0.08)] bg-[#EEF4FF]">
@@ -2027,6 +2035,8 @@ export const PracticeTab: React.FC<PracticeTabProps> = ({
               </svg>
             </button>
           </div>
+          </div>
+        )}
       </div>
     </div>
   );

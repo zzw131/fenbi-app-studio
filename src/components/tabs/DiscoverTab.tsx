@@ -11,12 +11,14 @@ import { INITIAL_FEED_POSTS } from '../../data/fenbiData';
 import { FeedComment, FeedPost } from '../../types/app';
 import { FenbiLogo, FenbiMascotAvatar, StatusBar } from '../FenbiIcons';
 import { UnifiedTabBar } from '../UnifiedTabBar';
+import { DiscoverFeedSkeleton, useContentSwitchSkeleton } from '../TabSkeleton';
 import {
   INITIAL_COMMENTS_BY_POST,
   LikeEffectButton,
   PostDetailOverlay,
   SharePostOverlay,
 } from '../DiscoverPostOverlays';
+import { UserProfileOverlay } from '../MissingUserSubPages';
 
 interface DiscoverTabProps {
   coins: number;
@@ -35,6 +37,8 @@ export const DiscoverTab: React.FC<DiscoverTabProps> = ({
   onOpenAiTeacher,
 }) => {
   const [activeTab, setActiveTab] = useState<FeedPost['category']>('推荐');
+  const { isSwitching: isFeedSwitching, triggerSwitch: triggerFeedSwitch } =
+    useContentSwitchSkeleton(240);
   const [posts, setPosts] = useState<FeedPost[]>(INITIAL_FEED_POSTS);
   const [commentsMap, setCommentsMap] = useState<Record<string, FeedComment[]>>(
     INITIAL_COMMENTS_BY_POST
@@ -47,6 +51,13 @@ export const DiscoverTab: React.FC<DiscoverTabProps> = ({
   // Full-screen Share & Post Detail overlays
   const [sharingPostId, setSharingPostId] = useState<string | null>(null);
   const [detailPostId, setDetailPostId] = useState<string | null>(null);
+  const [profileAuthor, setProfileAuthor] = useState<{
+    name: string;
+    avatarUrl?: string;
+    isOfficial?: boolean;
+    followed?: boolean;
+    postId?: string;
+  } | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -251,9 +262,20 @@ export const DiscoverTab: React.FC<DiscoverTabProps> = ({
           >
             <Search className="w-4 h-4" />
           </button>
-          <div className="w-8 h-8 rounded-full overflow-hidden border border-slate-200">
+          <button
+            type="button"
+            onClick={() =>
+              setProfileAuthor({
+                name: '小粉笔',
+                isOfficial: true,
+                followed: false,
+              })
+            }
+            aria-label="查看个人动态"
+            className="w-8 h-8 rounded-full overflow-hidden border border-slate-200 cursor-pointer"
+          >
             <FenbiMascotAvatar className="w-full h-full" />
-          </div>
+          </button>
         </div>
       </div>
 
@@ -261,12 +283,20 @@ export const DiscoverTab: React.FC<DiscoverTabProps> = ({
       <UnifiedTabBar
         tabs={DISCOVER_TABS}
         activeId={activeTab}
-        onChange={setActiveTab}
+        onChange={(nextTab) => {
+          if (nextTab !== activeTab) {
+            setActiveTab(nextTab);
+            triggerFeedSwitch();
+          }
+        }}
         className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-100"
       />
 
       {/* Feed Cards */}
-      <div className="px-3.5 pt-3 space-y-2.5">
+      {isFeedSwitching ? (
+        <DiscoverFeedSkeleton />
+      ) : (
+      <div key={activeTab} className="px-3.5 pt-3 space-y-2.5 animate-content-reveal">
         {visiblePosts.map((post) => (
           <article
             key={post.id}
@@ -274,7 +304,15 @@ export const DiscoverTab: React.FC<DiscoverTabProps> = ({
           >
             <div className="flex items-center justify-between gap-2">
               <div
-                onClick={() => setDetailPostId(post.id)}
+                onClick={() =>
+                  setProfileAuthor({
+                    name: post.author,
+                    avatarUrl: post.avatarUrl,
+                    isOfficial: post.authorType === 'official' || post.authorType === 'ai',
+                    followed: post.followed,
+                    postId: post.id,
+                  })
+                }
                 className="flex items-center gap-2.5 min-w-0 cursor-pointer"
               >
                 <div className="relative shrink-0">
@@ -416,6 +454,7 @@ export const DiscoverTab: React.FC<DiscoverTabProps> = ({
           </div>
         )}
       </div>
+      )}
 
       {/* Floating Compose Button */}
       <button
@@ -623,6 +662,31 @@ export const DiscoverTab: React.FC<DiscoverTabProps> = ({
         onClose={() => setSharingPostId(null)}
         onPublishShare={handlePublishShare}
       />
+
+      {/* Full-Screen 1:1 用户个人主页 (27_用户个人主页.png) */}
+      {profileAuthor &&
+        portalTarget &&
+        createPortal(
+          <UserProfileOverlay
+            authorName={profileAuthor.name}
+            avatarUrl={profileAuthor.avatarUrl}
+            isOfficial={profileAuthor.isOfficial}
+            initialFollowed={profileAuthor.followed}
+            posts={posts}
+            onClose={() => setProfileAuthor(null)}
+            onToggleFollow={() => {
+              if (profileAuthor.postId) toggleFollow(profileAuthor.postId);
+            }}
+            onSelectPost={(postId) => {
+              const exists = posts.some((p) => p.id === postId);
+              if (exists) {
+                setProfileAuthor(null);
+                setDetailPostId(postId);
+              }
+            }}
+          />,
+          portalTarget
+        )}
 
       {/* Subtle Floating Toast Feedback */}
       {toastMsg &&

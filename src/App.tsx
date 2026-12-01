@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { INITIAL_SUBJECTS } from './data/fenbiData';
 import {
   ActiveModal,
@@ -18,6 +18,7 @@ import { QuizFlow } from './components/QuizFlow';
 import { GlobalModals, PracticeMoreDrawer } from './components/GlobalModals';
 import { PracticeGuideOverlay } from './components/PracticeGuideOverlay';
 import { StructureExplorer } from './components/StructureExplorer';
+import { GlobalTabSkeleton } from './components/TabSkeleton';
 
 const MAIN_TABS: { id: MainTabId; label: string; badge?: string }[] = [
   { id: 'practice', label: '练习' },
@@ -50,7 +51,32 @@ export function App() {
   const [featureTitle, setFeatureTitle] = useState('');
   const [showPracticeGuide, setShowPracticeGuide] = useState(true);
   const [hasSeenMyCoursesGuide, setHasSeenMyCoursesGuide] = useState(false);
+  const [isTabSkeletonVisible, setIsTabSkeletonVisible] = useState(false);
+  const tabSkeletonTimerRef = useRef<number | null>(null);
   const phoneFrameRef = useRef<HTMLElement>(null);
+
+  const handleSwitchMainTab = (nextTab: MainTabId) => {
+    const isSameTab = view.kind === 'main' && view.tab === nextTab;
+    setView({ kind: 'main', tab: nextTab });
+    if (isSameTab) return;
+
+    if (tabSkeletonTimerRef.current) {
+      window.clearTimeout(tabSkeletonTimerRef.current);
+    }
+    setIsTabSkeletonVisible(true);
+    tabSkeletonTimerRef.current = window.setTimeout(() => {
+      setIsTabSkeletonVisible(false);
+      tabSkeletonTimerRef.current = null;
+    }, 280);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (tabSkeletonTimerRef.current) {
+        window.clearTimeout(tabSkeletonTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleOpenFeature = (title: string) => {
     setFeatureTitle(title);
@@ -94,7 +120,7 @@ export function App() {
       docId === 'discover' ||
       docId === 'me'
     ) {
-      setView({ kind: 'main', tab: docId });
+      handleSwitchMainTab(docId);
     }
   };
 
@@ -140,6 +166,7 @@ export function App() {
               subjectId={view.subjectId}
               initialShowSheet={view.showSheet}
               onClose={(answered) => handleCloseQuiz(view.subjectId, answered)}
+              onOpenFeature={handleOpenFeature}
             />
           )}
 
@@ -177,7 +204,7 @@ export function App() {
                   <PracticeMoreDrawer
                     open={activeModal === 'more_grid'}
                     onClose={() => setActiveModal(null)}
-                    onJumpTab={(tab) => setView({ kind: 'main', tab })}
+                    onJumpTab={handleSwitchMainTab}
                     onStartQuiz={(subjectId) => setView({ kind: 'quiz', subjectId })}
                     onOpenFeature={handleOpenFeature}
                   />
@@ -187,6 +214,7 @@ export function App() {
               {view.tab === 'course' && (
                 <CourseTab
                   initialCategory={examProfile.stage === '面试' ? '公考面试' : '公考笔试'}
+                  portalContainerRef={phoneFrameRef}
                   onOpenSearch={() => setActiveModal('search')}
                   onOpenMyCourses={() => setActiveModal('my_courses')}
                   onOpenFeature={handleOpenFeature}
@@ -227,6 +255,9 @@ export function App() {
                 />
               )}
 
+              {/* Global Tab Switch Skeleton Screen (sits cleanly between z-50 StatusBar & z-20 Bottom Nav) */}
+              <GlobalTabSkeleton tab={view.tab} visible={isTabSkeletonVisible} />
+
               {/* Floating Apple Liquid-Glass 4-Tab Navigation Bar */}
               <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-3 pb-3 pt-4">
                 <nav
@@ -265,7 +296,7 @@ export function App() {
                         <button
                           key={t.id}
                           type="button"
-                          onClick={() => setView({ kind: 'main', tab: t.id })}
+                          onClick={() => handleSwitchMainTab(t.id)}
                           className="relative z-10 flex flex-col items-center justify-center gap-[2px] h-full rounded-full cursor-pointer active:scale-95 transition-transform"
                         >
                           <span className="relative inline-flex items-center justify-center">
@@ -306,7 +337,12 @@ export function App() {
 
               {/* First-visit Coachmark Overlay for "我的练习" */}
               <PracticeGuideOverlay
-                visible={view.tab === 'practice' && showPracticeGuide && !activeModal}
+                visible={
+                  view.tab === 'practice' &&
+                  showPracticeGuide &&
+                  !activeModal &&
+                  !isTabSkeletonVisible
+                }
                 containerRef={phoneFrameRef}
                 onDismiss={() => setShowPracticeGuide(false)}
                 onClickTarget={() => {
@@ -322,7 +358,7 @@ export function App() {
                 hasSeenMyCoursesGuide={hasSeenMyCoursesGuide}
                 onCompleteMyCoursesGuide={() => setHasSeenMyCoursesGuide(true)}
                 onClose={() => setActiveModal(null)}
-                onJumpTab={(tab) => setView({ kind: 'main', tab })}
+                onJumpTab={handleSwitchMainTab}
                 onStartQuiz={(subjectId) => setView({ kind: 'quiz', subjectId })}
                 onOpenFeature={handleOpenFeature}
               />

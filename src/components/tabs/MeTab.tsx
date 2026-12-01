@@ -5,6 +5,8 @@ import { UserState } from '../../types/app';
 import { FenbiMascotAvatar } from '../FenbiIcons';
 import { MeSubPages, MeSubPageId } from '../MeSubPages';
 import { useCutoutImage } from '../PracticeGuideOverlay';
+import { QrScannerOverlay } from '../MissingUserSubPages';
+import { VipCenterOverlay } from '../PracticeSubPages';
 
 const ME_VIP_DIAMOND = '/src/assets/images/me_vip_diamond_exact_1796015503275.jpg';
 const ME_PLANNER_ADVISOR = '/src/assets/images/me_planner_portrait_exact_1796015503104.jpg';
@@ -167,6 +169,8 @@ export const MeTab: React.FC<MeTabProps> = ({
 }) => {
   const [drawerTitle, setDrawerTitle] = useState<string | null>(null);
   const [activeSubPage, setActiveSubPage] = useState<MeSubPageId | null>(null);
+  const [showQrScanner, setShowQrScanner] = useState(false);
+  const [showVipCenter, setShowVipCenter] = useState(false);
 
   const vipDiamondUrl = useCutoutImage(ME_VIP_DIAMOND, true);
   const courseCalendarUrl = useCutoutImage(ME_COURSE_CALENDAR, true);
@@ -305,7 +309,7 @@ export const MeTab: React.FC<MeTabProps> = ({
         <div className="px-4 pt-1 pb-1.5 flex items-center justify-end gap-4">
           <button
             type="button"
-            onClick={() => setDrawerTitle('扫一扫')}
+            onClick={() => setShowQrScanner(true)}
             className="w-8 h-8 rounded-full hover:bg-white/60 flex items-center justify-center cursor-pointer transition-colors"
             aria-label="扫一扫"
           >
@@ -345,7 +349,7 @@ export const MeTab: React.FC<MeTabProps> = ({
             {/* Left Card: 会员中心 */}
             <button
               type="button"
-              onClick={() => setDrawerTitle('会员中心')}
+              onClick={() => setShowVipCenter(true)}
               className="relative rounded-[13px] p-[1px] bg-gradient-to-br from-white via-[#FFF7EA] to-[#FAD8A3] shadow-[0_4px_14px_rgba(222,162,74,0.11)] text-left cursor-pointer active:scale-[0.985] transition-transform"
             >
               <div className="relative rounded-[12px] bg-gradient-to-br from-[#FFF4E2] via-[#FFEDD2] to-[#FFE2B9] shadow-[inset_0_1px_1px_rgba(255,255,255,0.95)] px-3 py-3 flex flex-col justify-center">
@@ -645,6 +649,22 @@ export const MeTab: React.FC<MeTabProps> = ({
         onTriggerLogin={onTriggerLogin}
         onLogout={onLogout}
       />
+
+      {/* 1:1 Restored QR Scanner Page (40_扫一扫.png) */}
+      {showQrScanner &&
+        portalContainerRef?.current &&
+        createPortal(
+          <QrScannerOverlay onClose={() => setShowQrScanner(false)} />,
+          portalContainerRef.current
+        )}
+
+      {/* 1:1 Restored VIP / SVIP Center Page (05_会员中心.png) */}
+      {showVipCenter &&
+        portalContainerRef?.current &&
+        createPortal(
+          <VipCenterOverlay onClose={() => setShowVipCenter(false)} />,
+          portalContainerRef.current
+        )}
     </div>
   );
 };

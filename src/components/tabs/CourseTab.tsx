@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Search,
   Calendar,
@@ -6,9 +7,7 @@ import {
   ChevronRight,
   SlidersHorizontal,
   X,
-  CheckCircle2,
   MapPin,
-  Users,
 } from 'lucide-react';
 import {
   CHINA_PROVINCES,
@@ -19,9 +18,17 @@ import {
 } from '../../data/fenbiData';
 import { CourseItem, FeaturedCourseCollection } from '../../types/app';
 import { UnifiedTabBar } from '../UnifiedTabBar';
+import { CourseListSkeleton, useContentSwitchSkeleton } from '../TabSkeleton';
+import {
+  CourseDetailOverlay,
+  CourseFilterPanel,
+  CourseFilterState,
+  DEFAULT_COURSE_FILTER,
+} from '../CourseSubPages';
 
 interface CourseTabProps {
   initialCategory?: CourseItem['category'];
+  portalContainerRef?: React.RefObject<HTMLElement | null>;
   onOpenSearch: () => void;
   onOpenMyCourses: () => void;
   onOpenFeature: (title: string) => void;
@@ -397,6 +404,7 @@ const FeaturedCollectionCard: React.FC<FeaturedCollectionCardProps> = ({
 
 export const CourseTab: React.FC<CourseTabProps> = ({
   initialCategory = '公考笔试',
+  portalContainerRef,
   onOpenSearch,
   onOpenMyCourses,
 }) => {
@@ -404,8 +412,33 @@ export const CourseTab: React.FC<CourseTabProps> = ({
   const [category, setCategory] = useState<CourseItem['category']>(initialCategory);
   const [filterChip, setFilterChip] = useState<'全部' | '系统班' | '名师专项课'>('全部');
   const [showRegionModal, setShowRegionModal] = useState(false);
+  const [showFilterPanel, setShowFilterPanel] = useState(false);
+  const [advFilter, setAdvFilter] = useState<CourseFilterState>(DEFAULT_COURSE_FILTER);
   const [selectedCourse, setSelectedCourse] = useState<CourseItem | null>(null);
   const [enrolledIds, setEnrolledIds] = useState<string[]>([]);
+  const { isSwitching: isCourseSwitching, triggerSwitch: triggerCourseSwitch } =
+    useContentSwitchSkeleton(240);
+
+  const parseCoursePrice = (label: string) => {
+    const m = label.match(/\d+/);
+    return m ? Number(m[0]) : 0;
+  };
+
+  const matchAdvFilter = (course: CourseItem) => {
+    const matchType =
+      advFilter.courseType === '全部' ||
+      course.title.includes(advFilter.courseType.replace('系统课', '系统班')) ||
+      (course.badgeTag && course.badgeTag.includes(advFilter.courseType.replace('系统课', '系统班'))) ||
+      course.tags.some((t) => t.includes(advFilter.courseType));
+    const price = parseCoursePrice(course.priceLabel);
+    let matchPrice = true;
+    if (advFilter.priceRange === '100以下') matchPrice = price < 100;
+    else if (advFilter.priceRange === '100-1k') matchPrice = price >= 100 && price <= 1000;
+    else if (advFilter.priceRange === '1k-5k') matchPrice = price > 1000 && price <= 5000;
+    else if (advFilter.priceRange === '5k-1w') matchPrice = price > 5000 && price <= 10000;
+    else if (advFilter.priceRange === '1万以上') matchPrice = price > 10000;
+    return matchType && matchPrice;
+  };
 
   const filteredCourses = COURSES.filter((c) => {
     const matchCat = c.category === category;
@@ -413,7 +446,7 @@ export const CourseTab: React.FC<CourseTabProps> = ({
       filterChip === '全部' ||
       c.title.includes(filterChip) ||
       c.tags.some((t) => t.includes(filterChip));
-    return matchCat && matchChip;
+    return matchCat && matchChip && matchAdvFilter(c);
   });
 
   const matchingCollections = FEATURED_COURSE_COLLECTIONS.filter((col) => {
@@ -490,7 +523,12 @@ export const CourseTab: React.FC<CourseTabProps> = ({
         <UnifiedTabBar
           tabs={CATEGORIES}
           activeId={category}
-          onChange={setCategory}
+          onChange={(nextCat) => {
+            if (nextCat !== category) {
+              setCategory(nextCat);
+              triggerCourseSwitch();
+            }
+          }}
           className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-100"
         />
 
@@ -501,7 +539,12 @@ export const CourseTab: React.FC<CourseTabProps> = ({
               <button
                 key={chip}
                 type="button"
-                onClick={() => setFilterChip(chip)}
+                onClick={() => {
+                  if (chip !== filterChip) {
+                    setFilterChip(chip);
+                    triggerCourseSwitch();
+                  }
+                }}
                 className={`px-3 py-1 rounded-full text-[12px] font-medium transition-colors cursor-pointer ${
                   filterChip === chip
                     ? 'bg-[#EEF4FF] text-[#3A7AFE]'
@@ -514,7 +557,10 @@ export const CourseTab: React.FC<CourseTabProps> = ({
           </div>
           <button
             type="button"
-            onClick={() => setShowRegionModal((prev) => !prev)}
+            onClick={() => {
+              setShowRegionModal(false);
+              setShowFilterPanel((prev) => !prev);
+            }}
             className="inline-flex items-center gap-1 text-[12px] text-slate-500 hover:text-slate-800 cursor-pointer"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -523,7 +569,10 @@ export const CourseTab: React.FC<CourseTabProps> = ({
         </div>
 
         {/* Course Cards */}
-        <div className="p-3.5 space-y-3">
+        {isCourseSwitching ? (
+          <CourseListSkeleton />
+        ) : (
+        <div key={`${category}-${filterChip}-${region}`} className="p-3.5 space-y-3 animate-content-reveal">
           {/* First Featured Collection Card (首屏第一张) */}
           {topCollections.map((collection) => (
           <FeaturedCollectionCard
@@ -660,6 +709,7 @@ export const CourseTab: React.FC<CourseTabProps> = ({
             </div>
           )}
         </div>
+        )}
       </div>
 
       {/* Region Selector Top Dropdown Drawer */}
@@ -703,7 +753,10 @@ export const CourseTab: React.FC<CourseTabProps> = ({
                   type="button"
                   tabIndex={showRegionModal ? 0 : -1}
                   onClick={() => {
-                    setRegion(r);
+                    if (r !== region) {
+                      setRegion(r);
+                      triggerCourseSwitch();
+                    }
                     setShowRegionModal(false);
                   }}
                   className={`h-[34px] px-1.5 rounded-xl text-[12.5px] flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap border ${
@@ -720,78 +773,40 @@ export const CourseTab: React.FC<CourseTabProps> = ({
         </div>
       </div>
 
-      {/* Course Detail Drawer */}
-      {selectedCourse && (
-        <div className="absolute inset-0 bg-black/50 z-[60] flex items-end">
-          <div className="w-full bg-white rounded-t-3xl p-5 max-h-[85%] flex flex-col animate-slide-up">
-            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
-              <div>
-                <div className="text-[11.5px] text-[#3A7AFE] font-medium">
-                  {selectedCourse.category} · {region}考区
-                </div>
-                <h3 className="text-[16px] font-bold text-slate-900 mt-1 leading-snug">
-                  {selectedCourse.title}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedCourse(null)}
-                className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 shrink-0 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      {/* 1:1 Restored Course Multi-Filter Panel (25_课程筛选.png) */}
+      <CourseFilterPanel
+        open={showFilterPanel}
+        value={advFilter}
+        onClose={() => setShowFilterPanel(false)}
+        onApply={setAdvFilter}
+      />
 
-            <div className="flex-1 overflow-y-auto py-3 space-y-4">
-              <div className="flex items-center justify-between bg-[#FFF7ED] rounded-xl px-3.5 py-2.5">
-                <div>
-                  <span className="text-[19px] font-bold text-[#EA580C] tabular-nums">
-                    {selectedCourse.priceLabel}
-                  </span>
-                  <span className="ml-2 text-[11.5px] text-slate-500">
-                    {selectedCourse.dateRange}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1 text-[11.5px] text-slate-500">
-                  <Users className="w-3.5 h-3.5" />
-                  <span>{selectedCourse.buyersText}</span>
-                </div>
-              </div>
-
-              <div>
-                <h4 className="text-[13.5px] font-bold text-slate-900 mb-2">课程大纲</h4>
-                <div className="space-y-2">
-                  {selectedCourse.syllabus.map((line) => (
-                    <div
-                      key={line}
-                      className="px-3 py-2.5 rounded-xl bg-slate-50 text-[12.5px] text-slate-700"
-                    >
-                      {line}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-slate-100 flex items-center gap-3">
-              {enrolledIds.includes(selectedCourse.id) ? (
-                <div className="w-full h-11 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-[14px] flex items-center justify-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>已加入课程日历，可前往「我」查看</span>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setEnrolledIds((prev) => [...prev, selectedCourse.id])}
-                  className="w-full h-11 rounded-full bg-gradient-to-r from-[#4285FF] to-[#2F6BFF] text-white font-semibold text-[14.5px] shadow-md shadow-[#3A7AFE]/25 cursor-pointer active:scale-[0.98] transition-transform"
-                >
-                  立即报名（演示体验）
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* 1:1 Restored Full-Screen Course Detail + Checkout + Video Trial (23/24/48) */}
+      {selectedCourse &&
+        (portalContainerRef?.current ? (
+          createPortal(
+            <CourseDetailOverlay
+              course={selectedCourse}
+              region={region}
+              isEnrolled={enrolledIds.includes(selectedCourse.id)}
+              onClose={() => setSelectedCourse(null)}
+              onEnrollSuccess={(id) =>
+                setEnrolledIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
+              }
+            />,
+            portalContainerRef.current
+          )
+        ) : (
+          <CourseDetailOverlay
+            course={selectedCourse}
+            region={region}
+            isEnrolled={enrolledIds.includes(selectedCourse.id)}
+            onClose={() => setSelectedCourse(null)}
+            onEnrollSuccess={(id) =>
+              setEnrolledIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
+            }
+          />
+        ))}
     </div>
   );
 };

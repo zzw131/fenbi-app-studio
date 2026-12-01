@@ -5,6 +5,7 @@ import { ActiveModal, MainTabId } from '../types/app';
 import { SearchOverlay } from './SearchOverlay';
 import { DiscoverSearchOverlay } from './DiscoverSearchOverlay';
 import { MyCoursesOverlay } from './MyCoursesOverlay';
+import { PracticeFeatureRouter } from './PracticeSubPages';
 
 interface GlobalModalsProps {
   modal: ActiveModal;
@@ -140,11 +141,11 @@ export const PracticeMoreDrawer: React.FC<PracticeMoreDrawerProps> = ({
 }) => {
   const tools: { label: string; icon: PracticeMenuIconId; action: () => void }[] = [
     { label: '用户报告', icon: 'report', action: () => onOpenFeature('用户报告') },
-    { label: '练习历史', icon: 'history', action: () => onStartQuiz('politics') },
-    { label: '我的错题', icon: 'wrong', action: () => onStartQuiz('politics') },
+    { label: '练习历史', icon: 'history', action: () => onOpenFeature('练习历史') },
+    { label: '我的错题', icon: 'wrong', action: () => onOpenFeature('我的错题') },
     { label: '我的笔记', icon: 'notes', action: () => onOpenFeature('我的笔记') },
     { label: '资料缓存', icon: 'cache', action: () => onOpenFeature('资料缓存') },
-    { label: '我的收藏', icon: 'favorite', action: () => onStartQuiz('common') },
+    { label: '我的收藏', icon: 'favorite', action: () => onOpenFeature('我的收藏') },
     { label: '会员周报', icon: 'weekly', action: () => onOpenFeature('会员周报') },
     { label: '我的1对1', icon: 'one_on_one', action: () => onOpenFeature('我的1对1') },
     { label: '我的体系课', icon: 'system_course', action: () => onJumpTab('course') },
@@ -199,6 +200,7 @@ export const GlobalModals: React.FC<GlobalModalsProps> = ({
   onClose,
   onJumpTab,
   onStartQuiz,
+  onOpenFeature,
 }) => {
   const [chatInput, setChatInput] = useState('');
   const [messages, setMessages] = useState<{ role: 'ai' | 'user'; text: string }[]>([
@@ -336,45 +338,13 @@ export const GlobalModals: React.FC<GlobalModalsProps> = ({
     );
   }
 
-  // Generic Feature Preview Modal
+  // 1:1 Restored Practice Secondary Pages (replaces generic feature preview modal)
   return (
-    <div className="absolute inset-0 bg-black/50 z-[65] flex items-center justify-center px-6">
-      <div className="w-full max-w-[310px] bg-white rounded-3xl p-5 shadow-2xl animate-fade-scale">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-[15.5px] font-bold text-slate-900">{featureTitle}</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        <p className="text-[13px] text-slate-600 leading-relaxed">
-          「{featureTitle}」属于粉笔教育专项拓展子页。你可以直接体验核心的专项智能刷题或精品课程学习功能。
-        </p>
-
-        <div className="mt-4 flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onStartQuiz('politics');
-            }}
-            className="w-full h-10 rounded-full bg-[#3A7AFE] text-white text-[13.5px] font-semibold cursor-pointer"
-          >
-            前往专项智能刷题
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full h-9 rounded-full bg-slate-100 text-slate-600 text-[13px] font-medium cursor-pointer"
-          >
-            返回当前页面
-          </button>
-        </div>
-      </div>
-    </div>
+    <PracticeFeatureRouter
+      featureTitle={featureTitle}
+      onClose={onClose}
+      onStartQuiz={onStartQuiz}
+      onSwitchFeature={onOpenFeature}
+    />
   );
 };

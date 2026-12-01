@@ -16,6 +16,13 @@ import { TEACHER_AVATARS } from '../data/fenbiData';
 import { UserState } from '../types/app';
 import { FenbiLogo, FenbiMascotAvatar, StatusBar } from './FenbiIcons';
 import { UnifiedTabBar } from './UnifiedTabBar';
+import { VideoPlayerOverlay } from './CourseSubPages';
+import {
+  AddAddressFormOverlay,
+  ChangePasswordOverlay,
+  ChangePhoneOverlay,
+  ShippingAddressItem,
+} from './MissingUserSubPages';
 
 export type MeSubPageId =
   | '公开课'
@@ -243,6 +250,13 @@ export const MeSubPages: React.FC<MeSubPagesProps> = ({
   const [couponTab, setCouponTab] = useState(COUPON_TABS[0]);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const [playingVideo, setPlayingVideo] = useState<{ title: string; teacher?: string } | null>(
+    null
+  );
+  const [showChangePwd, setShowChangePwd] = useState(false);
+  const [showChangePhone, setShowChangePhone] = useState(false);
+  const [showAddAddr, setShowAddAddr] = useState(false);
+  const [addresses, setAddresses] = useState<ShippingAddressItem[]>([]);
 
   // Online Customer Service state
   const [csInput, setCsInput] = useState('');
@@ -260,6 +274,10 @@ export const MeSubPages: React.FC<MeSubPagesProps> = ({
     setNestedOrderDetail(false);
     setNestedWalletSub(null);
     setNestedProfileSub(null);
+    setPlayingVideo(null);
+    setShowChangePwd(false);
+    setShowChangePhone(false);
+    setShowAddAddr(false);
     setOpenClassTab('replay');
     setNicknameDraft(user.isLoggedIn ? user.nickname : '幸福大湖鱼 0331');
     setCourseTab(COURSE_FILTER_TABS[0]);
@@ -723,7 +741,12 @@ export const MeSubPages: React.FC<MeSubPagesProps> = ({
                       {item.ctaType === 'replay' && (
                         <button
                           type="button"
-                          onClick={() => triggerToast(`正在打开《${item.title}》回放`)}
+                          onClick={() =>
+                            setPlayingVideo({
+                              title: item.title,
+                              teacher: `${item.teacher}老师`,
+                            })
+                          }
                           className="px-4 h-[31px] rounded-full bg-[#2E74FF] text-white text-[13px] font-medium shadow-[0_2px_8px_rgba(46,116,255,0.22)] cursor-pointer active:scale-95 transition-transform shrink-0"
                         >
                           观看回放
@@ -733,7 +756,12 @@ export const MeSubPages: React.FC<MeSubPagesProps> = ({
                       {item.ctaType === 'live' && (
                         <button
                           type="button"
-                          onClick={() => triggerToast(`正在进入《${item.title}》直播间`)}
+                          onClick={() =>
+                            setPlayingVideo({
+                              title: item.title,
+                              teacher: `${item.teacher}老师`,
+                            })
+                          }
                           className="px-4 h-[31px] rounded-full bg-gradient-to-r from-[#FFAF36] to-[#FF8A1D] text-white text-[13px] font-medium shadow-[0_2px_8px_rgba(255,138,29,0.26)] cursor-pointer active:scale-95 transition-transform shrink-0"
                         >
                           进入直播
@@ -1305,14 +1333,33 @@ export const MeSubPages: React.FC<MeSubPagesProps> = ({
         return (
           <>
             {renderHeader('我的收货地址', () => setNestedProfileSub(null))}
-            <div className="flex-1 bg-[#F5F7FA] flex flex-col items-center justify-center pb-20">
-              <EmptyNotebookIllustration />
-              <p className="mt-2 text-[13.5px] text-[#9AA1AE]">暂无收货地址</p>
-            </div>
+            {addresses.length === 0 ? (
+              <div className="flex-1 bg-[#F5F7FA] flex flex-col items-center justify-center pb-20">
+                <EmptyNotebookIllustration />
+                <p className="mt-2 text-[13.5px] text-[#9AA1AE]">暂无收货地址</p>
+              </div>
+            ) : (
+              <div className="flex-1 bg-[#F5F7FA] p-3.5 space-y-2.5 overflow-y-auto no-scrollbar">
+                {addresses.map((addr) => (
+                  <div
+                    key={addr.id}
+                    className="bg-white rounded-[12px] p-4 shadow-[0_1px_6px_rgba(15,23,42,0.03)]"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[15px] font-semibold text-[#1E222B]">{addr.name}</span>
+                      <span className="text-[13.5px] text-[#606773] tabular-nums">{addr.phone}</span>
+                    </div>
+                    <p className="mt-1.5 text-[13px] text-[#606773] leading-relaxed">
+                      {addr.region} {addr.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
             <div className="shrink-0 bg-white px-4 pt-3 pb-7 border-t border-[#F0F2F5]">
               <button
                 type="button"
-                onClick={() => triggerToast('新建收货地址功能已就绪')}
+                onClick={() => setShowAddAddr(true)}
                 className="w-full h-[44px] rounded-full bg-[#2E74FF] text-white text-[15px] font-medium cursor-pointer active:scale-[0.99] transition-transform"
               >
                 新增收货地址
@@ -1336,10 +1383,10 @@ export const MeSubPages: React.FC<MeSubPagesProps> = ({
 
       const accountRows = [
         { label: '修改昵称', action: () => setNestedProfileSub('修改昵称') },
-        { label: '修改密码', action: () => triggerToast('请通过短信验证码验证后修改密码') },
+        { label: '修改密码', action: () => setShowChangePwd(true) },
         {
           label: '更换手机号',
-          action: () => triggerToast(user.phone ? `当前绑定：${user.phone}` : '请先验证原手机号'),
+          action: () => setShowChangePhone(true),
         },
         { label: '彻底注销账号', action: () => triggerToast('注销账号前请确认无未完成订单') },
       ];
@@ -1617,8 +1664,41 @@ export const MeSubPages: React.FC<MeSubPagesProps> = ({
     <div className="absolute inset-0 z-[75] bg-[#F7F8FA] flex flex-col animate-slide-in-right">
       {renderContent()}
 
+      {playingVideo && (
+        <VideoPlayerOverlay
+          title={playingVideo.title}
+          teacher={playingVideo.teacher}
+          onClose={() => setPlayingVideo(null)}
+        />
+      )}
+
+      {showChangePwd && (
+        <ChangePasswordOverlay
+          onClose={() => setShowChangePwd(false)}
+          onSuccess={(msg) => triggerToast(msg)}
+        />
+      )}
+
+      {showChangePhone && (
+        <ChangePhoneOverlay
+          phone={user.phone || '13470030630'}
+          onClose={() => setShowChangePhone(false)}
+          onSuccess={(msg) => triggerToast(msg)}
+        />
+      )}
+
+      {showAddAddr && (
+        <AddAddressFormOverlay
+          onClose={() => setShowAddAddr(false)}
+          onSave={(addr) => {
+            setAddresses((prev) => [addr, ...prev]);
+            triggerToast('收货地址保存成功');
+          }}
+        />
+      )}
+
       {toastMsg && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-24 z-[85] flex justify-center px-6">
+        <div className="pointer-events-none absolute inset-x-0 bottom-24 z-[95] flex justify-center px-6">
           <div className="px-4 py-2 rounded-full bg-slate-900/86 text-white text-[12.5px] font-medium shadow-lg backdrop-blur-md animate-fade-scale">
             {toastMsg}
           </div>
