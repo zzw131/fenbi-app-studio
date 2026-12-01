@@ -13,6 +13,6 @@
 ## 判断拿到了哪个版本
 
 - **代码版本**以 GitHub `main` 的提交和实际预览为准。核对提交后，打开本轮改动的页面实测。
-- **截图 v3** 指 17 张核心图和 63 张补充图这一批参考资料。检查 `reference/screenshots-extra/` 内的 `49_答题页_未作答初始态.png` 和 `62_练习报告_完整答题卡与AI建议.png`。这两张图用于识别资料批次。
+- **轻量参考目录**可以用 `reference/ASSET-ARCHIVE.md` 和 `reference/qa/2026-12-01/README.md` 核对。截图 v3 的 17 张核心图和 63 张补充图在[离线归档](ASSET-ARCHIVE.md)。每轮只带入需要的图片，复验后先留存结论和关键对照。
 
 相关操作见 [Google AI Studio GitHub 同步文档](https://aistudio.google.com/docs/aistudio-build-mode#github-integration)。

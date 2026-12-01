@@ -4,7 +4,7 @@
 
 - 开发前先读 [参考资料入口](reference/README.md)，按本轮任务打开对应的核对说明和截图。
 - `src/` 是前端实现，`public/` 和 `src/assets/` 保留网页用到的资源。
-- `reference/` 存放原版截图、交互记录和差异核对，可以独立补充或归档。
+- `reference/` 存放采集索引、交互记录和少量对照图。高清原图和 XMind 已移到[离线归档](reference/ASSET-ARCHIVE.md)。
 
 ## 运行网页
 

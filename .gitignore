@@ -21,3 +21,7 @@ __pycache__/
 
 # Android 安装包
 /assets/*.apk
+
+# 本地依赖与构建产物
+node_modules/
+/dist/
