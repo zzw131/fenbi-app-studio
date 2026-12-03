@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-const practiceGuideImg = '/assets/aistudio/image_b64f9c8c.png';
+const practiceGuideImg = '/assets/opt/practice_guide_3d.webp';
 
 interface PracticeGuideOverlayProps {
   visible: boolean;

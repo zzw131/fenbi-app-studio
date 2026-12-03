@@ -11,7 +11,6 @@ import {
   Loader2,
 } from 'lucide-react';
 import { FenbiMascotAvatar, StatusBar } from './FenbiIcons';
-import svipModalHeroArt from '../assets/images/svip_modal_hero_art_1796111308332.jpg';
 import svipBronzeCardBg from '../assets/images/svip_bronze_card_bg_1796111312548.jpg';
 import memberActivityBannerArt from '../assets/images/member_activity_banner_art_1796111316434.jpg';
 
@@ -214,39 +213,31 @@ const SVIP_PLANS_BY_SUB: Record<number, MemberPlan[]> = {
   ],
 };
 
-// Generated image-model icons (saved in /public/assets/member-icons/)
-const MODAL_SVIP_ICONS = [
-  { label: '知识答疑', src: '/assets/member-icons/svip_ai_3.jpg' },
-  { label: '制定计划', src: '/assets/member-icons/svip_ai_2.jpg' },
-  { label: '智能督学', src: '/assets/member-icons/svip_ai_1.jpg' },
-  { label: '考情咨询', src: '/assets/member-icons/svip_ai_4.jpg' },
-  { label: '温暖陪伴', src: '/assets/member-icons/svip_ai_5.jpg' },
-];
-
+// Native squircle benefit icons (saved in /public/assets/member-icons/)
 const SVIP_AI_BENEFITS = [
-  { label: '智能督学', desc: 'AI每日追踪学习进度，按时提醒打卡复习', src: '/assets/member-icons/svip_ai_1.jpg' },
-  { label: '学习规划', desc: '结合目标岗位与基础测评，定制阶段备考计划', src: '/assets/member-icons/svip_ai_2.jpg' },
-  { label: '题目答疑', desc: '7×24小时AI老师拆解错题思路与高频陷阱', src: '/assets/member-icons/svip_ai_3.jpg' },
-  { label: '考情咨询', desc: '实时查询各地事业单位招录公告与进面分数线', src: '/assets/member-icons/svip_ai_4.jpg' },
-  { label: '贴心陪伴', desc: '备考减压鼓励与专属成长周报温暖相伴', src: '/assets/member-icons/svip_ai_5.jpg' },
+  { label: '智能督学', desc: 'AI每日追踪学习进度，按时提醒打卡复习', src: '/assets/member-icons/svip_ai_1.png' },
+  { label: '学习规划', desc: '结合目标岗位与基础测评，定制阶段备考计划', src: '/assets/member-icons/svip_ai_2.png' },
+  { label: '题目答疑', desc: '7×24小时AI老师拆解错题思路与高频陷阱', src: '/assets/member-icons/svip_ai_3.png' },
+  { label: '考情咨询', desc: '实时查询各地事业单位招录公告与进面分数线', src: '/assets/member-icons/svip_ai_4.png' },
+  { label: '贴心陪伴', desc: '备考减压鼓励与专属成长周报温暖相伴', src: '/assets/member-icons/svip_ai_5.png' },
 ];
 
 const VIP_BENEFITS = [
-  { label: '视频解析', desc: '海量真题名师高清视频逐题精讲', src: '/assets/member-icons/vip_benefit_1.jpg' },
-  { label: '试卷分析', desc: '智能诊断各模块得分率与薄弱知识点', src: '/assets/member-icons/vip_benefit_2.jpg' },
-  { label: '时政打卡', desc: '每日精选高频时政热点与配套冲刺题', src: '/assets/member-icons/vip_benefit_3.jpg' },
-  { label: '专属模考报告', desc: '万人口径模考排名趋势与提分建议', src: '/assets/member-icons/vip_benefit_4.jpg' },
-  { label: '会员周报', desc: '每周生成专属学习数据与预测分变化', src: '/assets/member-icons/vip_benefit_5.jpg' },
-  { label: '每日演练', desc: '每日定向刷题巩固高频易错题型', src: '/assets/member-icons/vip_benefit_6.jpg' },
+  { label: '视频解析', desc: '海量真题名师高清视频逐题精讲', src: '/assets/member-icons/vip_video.png' },
+  { label: '试卷分析', desc: '智能诊断各模块得分率与薄弱知识点', src: '/assets/member-icons/vip_paper.png' },
+  { label: '时政打卡', desc: '每日精选高频时政热点与配套冲刺题', src: '/assets/member-icons/vip_politics.png' },
+  { label: '专属模考报告', desc: '万人口径模考排名趋势与提分建议', src: '/assets/member-icons/vip_mock.png' },
+  { label: '会员周报', desc: '每周生成专属学习数据与预测分变化', src: '/assets/member-icons/vip_weekly.png' },
+  { label: '每日演练', desc: '每日定向刷题巩固高频易错题型', src: '/assets/member-icons/vip_daily.png' },
 ];
 
 const SVIP_INCLUDED_VIP_BENEFITS = [
-  { label: '视频解析', desc: '全站真题与模拟题高清名师视频解析', src: '/assets/member-icons/vip_benefit_1.jpg' },
-  { label: '经典课程', desc: '涵盖行测/职测/综应核心方法精讲课', src: '/assets/member-icons/vip_benefit_3.jpg' },
-  { label: '购课优惠', desc: '报名系统班/冲刺班享SVIP专属立减券', src: '/assets/member-icons/vip_benefit_4.jpg' },
-  { label: '试卷分析', desc: '逐题精准定位错因并推荐同类强化题', src: '/assets/member-icons/vip_benefit_2.jpg' },
-  { label: '会员周报', desc: '每周深度复盘学习轨迹与进步曲线', src: '/assets/member-icons/vip_benefit_5.jpg' },
-  { label: '每日演练', desc: 'AI智能匹配弱项模块的每日精选演练', src: '/assets/member-icons/vip_benefit_6.jpg' },
+  { label: '视频解析', desc: '全站真题与模拟题高清名师视频解析', src: '/assets/member-icons/vip_video.png' },
+  { label: '经典课程', desc: '涵盖行测/职测/综应核心方法精讲课', src: '/assets/member-icons/vip_classic.png' },
+  { label: '购课优惠', desc: '报名系统班/冲刺班享SVIP专属立减券', src: '/assets/member-icons/vip_coupon.png' },
+  { label: '试卷分析', desc: '逐题精准定位错因并推荐同类强化题', src: '/assets/member-icons/vip_paper.png' },
+  { label: '会员周报', desc: '每周深度复盘学习轨迹与进步曲线', src: '/assets/member-icons/vip_weekly.png' },
+  { label: '每日演练', desc: 'AI智能匹配弱项模块的每日精选演练', src: '/assets/member-icons/vip_daily.png' },
 ];
 
 /**
@@ -977,28 +968,27 @@ export const VipCenterOverlay: React.FC<{
           {benefitsExpanded && (
             <>
               {isSvip ? (
-                <div className="mt-3.5 space-y-5">
-                  {/* SVIP Exclusive 5 AI Features */}
+                <div className="mt-3 space-y-5">
+                  {/* SVIP Exclusive 5 AI Features — exact 1:1 squircle proportion & column alignment */}
                   <div>
-                    <div className="text-[12.5px] font-bold text-[#7C8391] mb-3">
+                    <div className="text-[12px] font-normal text-[#858B99] mb-2.5">
                       5大AI功能 (SVIP独享)
                     </div>
-                    <div className="grid grid-cols-5 gap-1.5">
+                    <div className="-mx-4 pl-[2px] pr-3 flex items-start gap-[2px] overflow-x-auto no-scrollbar">
                       {SVIP_AI_BENEFITS.map((item) => (
                         <button
                           key={item.label}
                           type="button"
                           onClick={() => showNotice(`${item.label}：${item.desc}`)}
-                          className="flex flex-col items-center text-center cursor-pointer active:scale-95 transition-transform"
+                          className="flex flex-col items-center text-center shrink-0 w-[64px] cursor-pointer active:scale-95 transition-transform"
                         >
-                          <div className="w-[44px] h-[44px] rounded-full overflow-hidden shadow-[0_3px_10px_rgba(74,48,25,0.18)]">
-                            <img
-                              src={item.src}
-                              alt={item.label}
-                              className="w-full h-full object-cover scale-[1.04]"
-                            />
-                          </div>
-                          <span className="mt-2 text-[11.5px] font-semibold text-[#2E333E] whitespace-nowrap">
+                          <img
+                            src={item.src}
+                            alt={item.label}
+                            draggable={false}
+                            className="w-[36px] h-[36px] object-contain select-none pointer-events-none"
+                          />
+                          <span className="mt-[7px] text-[11px] font-normal text-[#2B2F36] leading-tight whitespace-nowrap">
                             {item.label}
                           </span>
                         </button>
@@ -1006,12 +996,12 @@ export const VipCenterOverlay: React.FC<{
                     </div>
                   </div>
 
-                  {/* Included 13 VIP Benefits */}
+                  {/* Included 13 VIP Benefits — exact 1:1 squircle proportion & 6th-icon peek */}
                   <div>
-                    <div className="text-[12.5px] font-bold text-[#7C8391] mb-3">
+                    <div className="text-[12px] font-normal text-[#858B99] mb-2.5">
                       囊括13项VIP权益
                     </div>
-                    <div className="-mx-4 px-4 flex items-start gap-4 overflow-x-auto no-scrollbar pb-1">
+                    <div className="-mx-4 pl-[2px] pr-3 flex items-start gap-[2px] overflow-x-auto no-scrollbar pb-0.5">
                       {SVIP_INCLUDED_VIP_BENEFITS.map((item) => (
                         <button
                           key={item.label}
@@ -1023,16 +1013,15 @@ export const VipCenterOverlay: React.FC<{
                               showNotice(`${item.label}：${item.desc}`);
                             }
                           }}
-                          className="flex flex-col items-center text-center shrink-0 w-[56px] cursor-pointer active:scale-95 transition-transform"
+                          className="flex flex-col items-center text-center shrink-0 w-[64px] cursor-pointer active:scale-95 transition-transform"
                         >
-                          <div className="w-[44px] h-[44px] rounded-full overflow-hidden shadow-[0_3px_10px_rgba(32,34,28,0.16)]">
-                            <img
-                              src={item.src}
-                              alt={item.label}
-                              className="w-full h-full object-cover scale-[1.04]"
-                            />
-                          </div>
-                          <span className="mt-2 text-[11.5px] font-semibold text-[#2E333E] whitespace-nowrap">
+                          <img
+                            src={item.src}
+                            alt={item.label}
+                            draggable={false}
+                            className="w-[36px] h-[36px] object-contain select-none pointer-events-none"
+                          />
+                          <span className="mt-[7px] text-[11px] font-normal text-[#2B2F36] leading-tight whitespace-nowrap">
                             {item.label}
                           </span>
                         </button>
@@ -1041,8 +1030,8 @@ export const VipCenterOverlay: React.FC<{
                   </div>
                 </div>
               ) : (
-                /* VIP 6 Image-Generated Circular Icons */
-                <div className="mt-4 -mx-4 px-4 flex items-start gap-4 overflow-x-auto no-scrollbar pb-1">
+                /* VIP 6 Native Squircle Icons — exact 1:1 proportion & 6th-icon peek */
+                <div className="mt-3.5 -mx-4 pl-[2px] pr-3 flex items-start gap-[2px] overflow-x-auto no-scrollbar pb-0.5">
                   {VIP_BENEFITS.map((item) => (
                     <button
                       key={item.label}
@@ -1054,16 +1043,15 @@ export const VipCenterOverlay: React.FC<{
                           showNotice(`${item.label}：${item.desc}`);
                         }
                       }}
-                      className="flex flex-col items-center text-center shrink-0 w-[60px] cursor-pointer active:scale-95 transition-transform"
+                      className="flex flex-col items-center text-center shrink-0 w-[64px] cursor-pointer active:scale-95 transition-transform"
                     >
-                      <div className="w-[46px] h-[46px] rounded-full overflow-hidden shadow-[0_3px_10px_rgba(32,34,28,0.16)]">
-                        <img
-                          src={item.src}
-                          alt={item.label}
-                          className="w-full h-full object-cover scale-[1.04]"
-                        />
-                      </div>
-                      <span className="mt-2 text-[11.5px] font-semibold text-[#2E333E] whitespace-nowrap">
+                      <img
+                        src={item.src}
+                        alt={item.label}
+                        draggable={false}
+                        className="w-[36px] h-[36px] object-contain select-none pointer-events-none"
+                      />
+                      <span className="mt-[7px] text-[11px] font-normal text-[#2B2F36] leading-tight whitespace-nowrap">
                         {item.label}
                       </span>
                     </button>
@@ -1203,94 +1191,46 @@ export const VipCenterOverlay: React.FC<{
         />
       </button>
 
-      {/* ==================== FIRST-VISIT SVIP LAUNCH POPUP MODAL (1:1 图1) ==================== */}
+      {/* ==================== FIRST-VISIT SVIP LAUNCH POPUP MODAL (1:1 上传弹窗图 + 空白处扫光按钮) ==================== */}
       {showSvipModal && (
-        <div className="absolute inset-0 z-[90] bg-black/68 backdrop-blur-[1.5px] flex items-center justify-center px-6 animate-fade-in">
-          <div className="relative w-full max-w-[314px]">
+        <div
+          className="absolute inset-0 z-[90] bg-black/68 backdrop-blur-[1.5px] flex items-center justify-center px-4 animate-fade-in"
+          onClick={() => setShowSvipModal(false)}
+        >
+          <div
+            className="relative w-full max-w-[330px]"
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* Floating Close X Button at Top-Right */}
             <button
               type="button"
               aria-label="关闭弹窗"
               onClick={() => setShowSvipModal(false)}
-              className="absolute -top-12 right-0 w-9 h-9 rounded-full bg-white/22 border border-white/25 text-white flex items-center justify-center cursor-pointer active:scale-90 transition-transform"
+              className="absolute -top-3 right-[6%] z-20 w-[30px] h-[30px] rounded-full bg-white/22 border border-white/20 text-white flex items-center justify-center cursor-pointer active:scale-90 transition-transform"
             >
-              <X className="w-[19px] h-[19px]" strokeWidth={2.4} />
+              <X className="w-[17px] h-[17px]" strokeWidth={2.4} />
             </button>
 
-            <div className="rounded-[24px] bg-white overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
-              {/* Warm Champagne Hero Header with 3D AI Robot Holding Golden Diamond */}
-              <div className="relative h-[138px] overflow-hidden bg-[#FBE5C3]">
-                <img
-                  src={svipModalHeroArt}
-                  alt="SVIP 全新上线"
-                  className="absolute inset-0 w-full h-full object-cover object-[right_35%] scale-[1.03]"
-                />
-                {/* Soft left champagne haze for crisp editorial typography */}
-                <div className="absolute inset-0 bg-gradient-to-r from-[#FCE6C3]/82 via-[#FBE2BC]/28 to-transparent" />
-                <div className="relative z-10 px-5 pt-5">
-                  <div className="text-[31px] font-black tracking-tight text-[#4A2E1A] leading-none">
-                    SVIP
-                  </div>
-                  <div className="mt-1.5 text-[21px] font-black tracking-tight text-[#4A2E1A] leading-tight">
-                    全新上线啦
-                  </div>
-                </div>
-              </div>
+            {/* Uploaded Transparent-Background SVIP Popup Graphic */}
+            <img
+              src="/assets/opt/svip_launch_modal.webp"
+              alt="SVIP 全新上线啦"
+              draggable={false}
+              className="w-full h-auto block select-none pointer-events-none drop-shadow-[0_24px_48px_rgba(0,0,0,0.42)]"
+            />
 
-              {/* Inner White Sheet */}
-              <div className="-mt-4 relative z-10 bg-white rounded-t-[20px] px-4 pt-4 pb-5">
-                {/* 5 Generated SVIP AI Icons */}
-                <div className="grid grid-cols-5 gap-1">
-                  {MODAL_SVIP_ICONS.map((item) => (
-                    <div key={item.label} className="flex flex-col items-center text-center">
-                      <div className="w-[40px] h-[40px] rounded-full overflow-hidden ring-2 ring-[#FFF4E8] shadow-[0_3px_8px_rgba(88,52,22,0.16)]">
-                        <img
-                          src={item.src}
-                          alt={item.label}
-                          className="w-full h-full object-cover scale-[1.04]"
-                        />
-                      </div>
-                      <span className="mt-1.5 text-[10.5px] font-semibold text-[#3C332D] whitespace-nowrap">
-                        {item.label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Brushed Espresso-Bronze Metallic Card */}
-                <div className="mt-4 relative h-[86px] rounded-[14px] overflow-hidden shadow-[0_8px_20px_rgba(45,28,15,0.22)]">
-                  <img
-                    src={svipBronzeCardBg}
-                    alt="粉笔SVIP尊享卡"
-                    className="absolute inset-0 w-full h-full object-cover scale-[1.18]"
-                  />
-                  <div className="relative z-10 h-full px-4 flex flex-col justify-center">
-                    <div className="text-[20px] font-black text-white tracking-wide drop-shadow-xs">
-                      粉笔SVIP
-                    </div>
-                    <div className="mt-1 text-[11.5px] font-medium text-[#EFE3D6]/90">
-                      涵盖所有VIP权益和SVIP专属AI权益
-                    </div>
-                  </div>
-                </div>
-
-                {/* Upgrade Notice */}
-                <div className="mt-4 text-center text-[13px] font-bold text-[#8E5B24]">
-                  VIP用户可折算差价升级
-                </div>
-
-                {/* Champagne-Gold Sweep-Shine CTA Button (扫光效果) */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowSvipModal(false);
-                    switchTier('svip');
-                  }}
-                  className="btn-sweep-shine mt-3.5 w-full h-[46px] rounded-full bg-gradient-to-r from-[#FFE3B3] via-[#FFD08C] to-[#FFC16D] text-[#3B210B] text-[16px] font-black tracking-wide shadow-[0_8px_20px_rgba(245,180,92,0.38)] cursor-pointer active:scale-[0.98] transition-transform"
-                >
-                  去了解
-                </button>
-              </div>
+            {/* Champagne-Gold Sweep-Shine CTA Button Centered in Bottom Blank Space */}
+            <div className="absolute left-[11%] right-[11%] bottom-[8.4%] h-[10.8%] z-10">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSvipModal(false);
+                  switchTier('svip');
+                }}
+                className="btn-sweep-shine w-full h-full rounded-full bg-gradient-to-r from-[#FEE2B4] via-[#FCD596] to-[#F5C276] text-[#45270D] text-[15.5px] font-bold tracking-wide shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_6px_16px_rgba(232,170,84,0.34)] flex items-center justify-center cursor-pointer active:scale-[0.98] transition-transform"
+              >
+                去了解
+              </button>
             </div>
           </div>
         </div>

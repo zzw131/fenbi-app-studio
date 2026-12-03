@@ -827,14 +827,14 @@ function PencilProgressRow({
  * 金刚区下方横向滚动插图贴图列表（直接采用 <img> 贴图展示）
  */
 const PROMO_CARD_IMAGES = [
-  { id: '01', src: '/promo/01_chaozhi.png', alt: '超值精品班' },
-  { id: '02', src: '/promo/02_quancheng.png', alt: '全程护航班' },
-  { id: '03', src: '/promo/03_bishi.png', alt: '笔试系统班' },
-  { id: '04', src: '/promo/04_mokao.png', alt: '模考争霸赛' },
-  { id: '05', src: '/promo/05_zudui.png', alt: '组队打卡营' },
-  { id: '06', src: '/promo/06_xingce.png', alt: '行测会员' },
-  { id: '07', src: '/promo/07_xuexi.png', alt: '学习中心' },
-  { id: '08', src: '/promo/08_redian.png', alt: '全年热点' },
+  { id: '01', src: '/promo/01_chaozhi.webp', alt: '超值精品班' },
+  { id: '02', src: '/promo/02_quancheng.webp', alt: '全程护航班' },
+  { id: '03', src: '/promo/03_bishi.webp', alt: '笔试系统班' },
+  { id: '04', src: '/promo/04_mokao.webp', alt: '模考争霸赛' },
+  { id: '05', src: '/promo/05_zudui.webp', alt: '组队打卡营' },
+  { id: '06', src: '/promo/06_xingce.webp', alt: '行测会员' },
+  { id: '07', src: '/promo/07_xuexi.webp', alt: '学习中心' },
+  { id: '08', src: '/promo/08_redian.webp', alt: '全年热点' },
 ];
 
 const PROMO_CARD_PAGES = [
@@ -1372,25 +1372,25 @@ export const PracticeTab: React.FC<PracticeTabProps> = ({
       ? [
           {
             id: 'night-20',
-            src: '/assets/aistudio/Banner___acdc34f8.png',
+            src: '/assets/opt/me_promo_banner.webp',
             alt: '今晚再刷20题，和粉笔伙伴一起高效冲刺',
             onClick: () => onOpenFeature('今晚再刷20题'),
           },
           {
             id: 'daily-practice',
-            src: '/assets/aistudio/image_451c92fc.png',
+            src: '/assets/opt/banner_daily_practice.webp',
             alt: '每日一练 轻松上岸',
             onClick: () => onStartQuiz('politics'),
           },
           {
             id: 'night-10',
-            src: '/assets/aistudio/image_ede359b5.png',
+            src: '/assets/opt/banner_night_10.webp',
             alt: '今晚再刷10题，把晚间复习变成高效输出',
             onClick: () => onStartQuiz('common'),
           },
           {
             id: 'pass-camp',
-            src: '/assets/aistudio/image_90adb59b.png',
+            src: '/assets/opt/banner_prep_camp.webp',
             alt: '备考通关营，系统学习精准刷题高效提分',
             onClick: () => onOpenFeature('备考通关营'),
           },
@@ -1450,7 +1450,7 @@ export const PracticeTab: React.FC<PracticeTabProps> = ({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-[#F7F8FB]">
-      <div className="flex-1 overflow-y-auto bg-[#F7F8FB] pb-[88px] no-scrollbar">
+      <div className="flex-1 overflow-y-auto bg-[#F7F8FB] pb-[98px] no-scrollbar">
         {/* 2. Top App Header ("练习") — scrolls away naturally; stays anchored at top while More Menu drawer is open */}
         <div
           className={`px-3.5 pt-1.5 pb-2.5 flex items-center justify-between transition-colors duration-300 ${

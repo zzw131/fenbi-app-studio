@@ -8,7 +8,7 @@ import {
   SubjectItem,
   UserState,
 } from './types/app';
-import { BottomTabIcon, StatusBar } from './components/FenbiIcons';
+import { BottomTabIcon, HomeIndicator, StatusBar } from './components/FenbiIcons';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { PracticeTab } from './components/tabs/PracticeTab';
 import { CourseTab } from './components/tabs/CourseTab';
@@ -259,7 +259,7 @@ export function App() {
               <GlobalTabSkeleton tab={view.tab} visible={isTabSkeletonVisible} />
 
               {/* Floating Apple Liquid-Glass 4-Tab Navigation Bar */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-3 pb-3 pt-4">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-3 pb-[22px] pt-4">
                 <nav
                   aria-label="主导航"
                   className="pointer-events-auto relative h-[62px] rounded-full p-[4px] bg-white/24 backdrop-blur-[8px] backdrop-saturate-[2.1] backdrop-contrast-[1.06] backdrop-brightness-[1.04] border border-white/80 shadow-[0_10px_24px_rgba(46,116,255,0.11),0_3px_10px_rgba(46,116,255,0.06),0_0_0_0.5px_rgba(46,116,255,0.08),inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-1.5px_2px_rgba(255,255,255,0.65),inset_0_0_12px_rgba(255,255,255,0.22)]"
@@ -364,6 +364,9 @@ export function App() {
               />
             </>
           )}
+
+          {/* Persistent iPhone Bottom Home Indicator */}
+          <HomeIndicator />
         </main>
 
         {/* Desktop Companion Panel: Interactive 17-Screen Architecture Explorer */}

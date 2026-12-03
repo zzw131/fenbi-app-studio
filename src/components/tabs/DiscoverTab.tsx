@@ -249,7 +249,7 @@ export const DiscoverTab: React.FC<DiscoverTabProps> = ({
   const portalTarget = portalContainerRef?.current || null;
 
   return (
-    <div className="relative flex-1 overflow-y-auto bg-[#F5F7FA] pb-24 no-scrollbar">
+    <div className="relative flex-1 overflow-y-auto bg-[#F5F7FA] pb-[104px] no-scrollbar">
       {/* Non-sticky Big Title Row (scrolls away cleanly when scrolling down) */}
       <div className="bg-white px-4 pt-2.5 pb-2 flex items-center justify-between">
         <h1 className="text-[20px] font-bold text-slate-900">发现</h1>
@@ -348,7 +348,7 @@ export const DiscoverTab: React.FC<DiscoverTabProps> = ({
                 className={`px-3 py-1 rounded-full text-[12px] font-medium transition-colors cursor-pointer shrink-0 ${
                   post.followed
                     ? 'bg-slate-100 text-slate-500'
-                    : 'bg-[#EEF4FF] text-[#3A7AFE] hover:bg-[#DCEBFF]'
+                    : 'bg-[#3A7AFE] text-white hover:bg-[#2864EB]'
                 }`}
               >
                 {post.followed ? '已关注' : '+ 关注'}
@@ -460,7 +460,7 @@ export const DiscoverTab: React.FC<DiscoverTabProps> = ({
       <button
         type="button"
         onClick={() => setShowComposer(true)}
-        className="fixed lg:absolute bottom-[88px] right-4 z-20 w-12 h-12 rounded-full bg-gradient-to-br from-[#4285FF] to-[#2663EB] text-white shadow-lg shadow-[#3A7AFE]/35 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+        className="fixed lg:absolute bottom-[98px] right-4 z-20 w-12 h-12 rounded-full bg-gradient-to-br from-[#4285FF] to-[#2663EB] text-white shadow-lg shadow-[#3A7AFE]/35 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform cursor-pointer"
         aria-label="发布动态"
       >
         <PenSquare className="w-5 h-5" />

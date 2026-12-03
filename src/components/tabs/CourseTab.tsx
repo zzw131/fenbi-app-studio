@@ -36,6 +36,21 @@ interface CourseTabProps {
 
 const CATEGORIES: CourseItem['category'][] = ['公考笔试', '事业单位', '就业学院', '公考面试'];
 
+const COURSE_TAG_SCALE = 21 / 487;
+
+function getProportionalTagStyle(
+  tagAsset: { width: number; height: number },
+  scale: number = COURSE_TAG_SCALE
+): React.CSSProperties {
+  const height = Number((tagAsset.height * scale).toFixed(2));
+  const width = Number((tagAsset.width * scale).toFixed(2));
+  return {
+    width: `${width}px`,
+    height: `${height}px`,
+    aspectRatio: `${tagAsset.width} / ${tagAsset.height}`,
+  };
+}
+
 interface FeaturedCollectionCardProps {
   collection: FeaturedCourseCollection;
   enrolledIds: string[];
@@ -205,9 +220,12 @@ const FeaturedCollectionCard: React.FC<FeaturedCollectionCardProps> = ({
             <img
               src={tagAsset.src}
               alt={collection.badgeTag}
+              width={tagAsset.width}
+              height={tagAsset.height}
               draggable={false}
               referrerPolicy="no-referrer"
-              className="h-[21px] w-auto max-w-none object-contain shrink-0 select-none"
+              style={getProportionalTagStyle(tagAsset)}
+              className="block max-w-none shrink-0 select-none"
             />
           )}
           <h2 className="text-[15.5px] font-bold text-[#221A14] tracking-[-0.01em] truncate">
@@ -602,9 +620,15 @@ export const CourseTab: React.FC<CourseTabProps> = ({
                       <img
                         src={tagAsset.src}
                         alt={course.badgeTag}
+                        width={tagAsset.width}
+                        height={tagAsset.height}
                         draggable={false}
                         referrerPolicy="no-referrer"
-                        className="inline-block h-[20px] w-auto max-w-none object-contain align-[-4px] mr-1.5 select-none"
+                        style={{
+                          ...getProportionalTagStyle(tagAsset),
+                          verticalAlign: tagAsset.height >= 450 ? '-4.5px' : '-2.5px',
+                        }}
+                        className="inline-block max-w-none shrink-0 mr-1.5 select-none"
                       />
                     )}
                     {course.title}

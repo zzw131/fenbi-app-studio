@@ -11,8 +11,7 @@ import { VipCenterOverlay } from '../PracticeSubPages';
 const ME_VIP_DIAMOND = '/src/assets/images/me_vip_diamond_exact_1796015503275.jpg';
 const ME_PLANNER_ADVISOR = '/src/assets/images/me_planner_portrait_exact_1796015503104.jpg';
 const ME_COURSE_CALENDAR = '/src/assets/images/me_course_calendar_1796015195139.jpg';
-const ME_EMPTY_COURSES =
-  '/assets/aistudio/today_no_courses_illustration_transparent_3x_6446c571.png';
+const ME_EMPTY_COURSES = '/assets/opt/today_no_courses.webp';
 const ME_LECTURER_YUZHIRUI = '/src/assets/images/me_lecturer_yuzhirui_1796015196816.jpg';
 
 interface MeTabProps {
@@ -473,7 +472,7 @@ export const MeTab: React.FC<MeTabProps> = ({
                 alt="今日暂无课程"
                 referrerPolicy="no-referrer"
                 draggable={false}
-                className="w-[232px] max-w-[78%] h-auto object-contain select-none"
+                className="w-full max-w-[320px] h-auto object-contain select-none"
               />
             </div>
           </section>

@@ -836,7 +836,16 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ onClose, onStartQu
                         <img
                           src={tagAsset.src}
                           alt={course.badgeTag}
-                          className="inline-block h-[18px] w-auto max-w-none object-contain mr-1.5 align-text-bottom"
+                          width={tagAsset.width}
+                          height={tagAsset.height}
+                          draggable={false}
+                          style={{
+                            width: `${Number((tagAsset.width * (19 / 487)).toFixed(2))}px`,
+                            height: `${Number((tagAsset.height * (19 / 487)).toFixed(2))}px`,
+                            aspectRatio: `${tagAsset.width} / ${tagAsset.height}`,
+                            verticalAlign: tagAsset.height >= 450 ? '-3.5px' : '-2px',
+                          }}
+                          className="inline-block max-w-none shrink-0 mr-1.5 select-none"
                         />
                       )}
                       {renderHighlightedText(course.title, query)}

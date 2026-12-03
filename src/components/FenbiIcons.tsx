@@ -12,7 +12,7 @@ export const FenbiLogo: React.FC<{ className?: string }> = ({ className = 'w-14 
 
 export const FenbiMascotAvatar: React.FC<{ className?: string }> = ({ className = 'w-12 h-12' }) => (
   <img
-    src="/assets/aistudio/image_f6804a82.png"
+    src="/assets/opt/mascot_avatar.webp"
     alt="粉笔头像"
     referrerPolicy="no-referrer"
     draggable={false}
@@ -86,6 +86,15 @@ export const StatusBar: React.FC<{ dark?: boolean; time?: string }> = ({
         />
       </svg>
     </div>
+  </div>
+);
+
+export const HomeIndicator: React.FC = () => (
+  <div
+    aria-hidden="true"
+    className="pointer-events-none absolute inset-x-0 bottom-0 z-[9999] flex justify-center pb-[8px] select-none"
+  >
+    <span className="block w-[134px] h-[5px] rounded-full bg-black shadow-[0_0_0_0.5px_rgba(255,255,255,0.22)]" />
   </div>
 );
 

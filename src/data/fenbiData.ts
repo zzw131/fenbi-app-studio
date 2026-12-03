@@ -7,7 +7,7 @@ import {
   SubjectItem,
 } from '../types/app';
 
-export const MY_USER_AVATAR = '/assets/aistudio/image_f6804a82.png';
+export const MY_USER_AVATAR = '/assets/opt/mascot_avatar.webp';
 export const AI_TEACHER_AVATAR = '/src/assets/images/ai_teacher_avatar_1795503556865.jpg';
 export const ESSAY_BANNER_IMAGE = '/src/assets/images/essay_banner_lecturer_1795503556786.jpg';
 
@@ -343,19 +343,19 @@ export interface CourseTagAsset {
 }
 
 export const COURSE_TAG_ASSETS: Record<string, CourseTagAsset> = {
-  AI助学: { src: '/course-tags/ai-zhuxue.png', width: 1190, height: 380 },
-  专项班: { src: '/course-tags/zhuanxiangban.png', width: 1669, height: 487 },
-  冲刺: { src: '/course-tags/chongci.png', width: 1046, height: 380 },
-  冲刺班: { src: '/course-tags/chongciban.png', width: 1696, height: 487 },
-  刷题班: { src: '/course-tags/shuatiban.png', width: 1699, height: 487 },
-  名师带学: { src: '/course-tags/mingshidaixue.png', width: 1268, height: 380 },
-  基础: { src: '/course-tags/jichu.png', width: 983, height: 380 },
-  备考: { src: '/course-tags/beikao.png', width: 1021, height: 380 },
-  强化: { src: '/course-tags/qianghua.png', width: 982, height: 380 },
-  提高: { src: '/course-tags/tigao.png', width: 1009, height: 380 },
-  智学班: { src: '/course-tags/zhixueban.png', width: 1613, height: 487 },
-  精品班: { src: '/course-tags/jingpinban.png', width: 1549, height: 487 },
-  系统班: { src: '/course-tags/xitongban.png', width: 1822, height: 487 },
+  AI助学: { src: '/course-tags/ai-zhuxue.webp', width: 1190, height: 380 },
+  专项班: { src: '/course-tags/zhuanxiangban.webp', width: 1669, height: 487 },
+  冲刺: { src: '/course-tags/chongci.webp', width: 1046, height: 380 },
+  冲刺班: { src: '/course-tags/chongciban.webp', width: 1696, height: 487 },
+  刷题班: { src: '/course-tags/shuatiban.webp', width: 1699, height: 487 },
+  名师带学: { src: '/course-tags/mingshidaixue.webp', width: 1268, height: 380 },
+  基础: { src: '/course-tags/jichu.webp', width: 983, height: 380 },
+  备考: { src: '/course-tags/beikao.webp', width: 1021, height: 380 },
+  强化: { src: '/course-tags/qianghua.webp', width: 982, height: 380 },
+  提高: { src: '/course-tags/tigao.webp', width: 1009, height: 380 },
+  智学班: { src: '/course-tags/zhixueban.webp', width: 1613, height: 487 },
+  精品班: { src: '/course-tags/jingpinban.webp', width: 1549, height: 487 },
+  系统班: { src: '/course-tags/xitongban.webp', width: 1822, height: 487 },
 };
 
 export const TEACHER_AVATARS: string[] = [
